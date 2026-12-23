@@ -60,8 +60,6 @@ button{cursor:pointer}
 /* 3. Black rings, tips and dashed boxes always mean the prototype is talking, never the product */
 .click-next{position:relative;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink);animation:pulse 1.8s ease-in-out infinite}
 .skip{display:flex;gap:20px;align-items:center;justify-content:space-between;background:var(--guide-soft);border:2px dashed var(--ink);border-radius:12px;padding:16px 20px;margin-top:20px}
-.cue{display:inline-flex;align-items:center;background:var(--ink);color:#fff;font-weight:600;font-size:13px;border-radius:6px;padding:4px 10px;margin-left:18px}
-.no-tips .cue{display:none}
 @keyframes pulse{50%{box-shadow:0 0 0 6px var(--card),0 0 0 8px var(--ink)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -253,11 +251,9 @@ legend.acc-title+*{clear:both}
 .pnote{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--guide-soft);border:2px dashed var(--ink);border-radius:12px;padding:12px 16px}
 .pnote .btn{min-height:42px}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}
-.actions .cue{margin-left:0}
 .done-line{font-weight:600;font-size:16px}
 .decide-go{display:flex;flex-direction:column;align-items:center;gap:10px}
 .decide-go .btn{align-self:stretch;margin:4px 4px 0}
-.decide-go .cue{margin:0}
 .warn{background:var(--high-bg);color:var(--high);font-weight:600;border-radius:10px;padding:10px 12px}
 .tagline{margin:4px 0 0}
 .kv{margin-top:20px}
@@ -315,7 +311,7 @@ dialog p{margin:8px 0 22px}
   .opt{grid-template-columns:minmax(0,1fr);gap:4px}
   .scale,.key{grid-template-columns:40px minmax(0,1fr) 16px}
   .key{height:78px}.key .track{height:78px}.key .date{top:auto;bottom:-2px;left:0;transform:none}.track u{top:14px;bottom:26px}
-  .skip,.go{flex-direction:column;align-items:stretch;gap:14px}.cue{margin:0;justify-content:center}
+  .skip,.go{flex-direction:column;align-items:stretch;gap:14px}
   .phone-foot{display:grid;gap:10px;margin-top:24px;background:var(--ink);color:#fff;border-radius:16px;padding:16px}
   .phone-foot button{background:none;border:1px solid #52525B;border-radius:8px;color:#fff;min-height:40px;padding:0 12px}
   .phone-foot :focus-visible{outline-color:#fff}
@@ -1036,11 +1032,11 @@ function startHTML() {
     `<section class="card story"><div class="person">${face("sam")}${face("chloe")}<div><strong>Story 1. Sam asks for too much</strong><br><small class="quiet">7 steps, about 2 minutes</small></div></div>` +
       `<h2>An engineer wants admin rights on every repository. What should the admin do?</h2><div>${scale()}${key({ ...K.asked, who: "SW" })}</div>` +
       `<p class="quiet">Look for: Sam can start work before anyone approves, and Chloe can approve with less.</p>` +
-      `<div class="actions"><button type="button" class="btn${ringNadia ? "" : " click-next"}" data-start="A">Start with Sam</button>${ringNadia ? "" : CUE}</div></section>` +
+      `<div class="actions"><button type="button" class="btn${ringNadia ? "" : " click-next"}" data-start="A">Start with Sam</button></div></section>` +
     `<section class="card story"><div class="person">${face("nadia")}<div><strong>Story 2. Nadia earns a longer key</strong><br><small class="quiet">4 steps, about 1 minute</small></div></div>` +
       `<h2>An analyst gets a small key in minutes. Ten days later, does it get to stay?</h2><div>${scale()}${key({ ...K.starter, who: "NH" })}</div>` +
       `<p class="quiet">Look for: nobody approves it, and it ends by itself unless Nadia keeps it.</p>` +
-      `<div class="actions"><button type="button" class="btn${ringNadia ? " click-next" : ""}" data-start="B">Start with Nadia</button>${ringNadia ? CUE : ""}</div></section></div>` +
+      `<div class="actions"><button type="button" class="btn${ringNadia ? " click-next" : ""}" data-start="B">Start with Nadia</button></div></section></div>` +
     `<div class="how"><div><strong><span class="swatch"></span>Follow the tips</strong><p class="quiet">A black ring marks what to press, and tips say which problem each part fixes. Press any <span class="i" aria-hidden="true" style="position:static;display:inline-grid;vertical-align:middle">i</span> to read more.</p></div>` +
     `<div><strong>Read the key</strong><p class="quiet">Longer means it lasts longer. Thicker means it can do more. The initials show who owns it.</p></div>` +
     `<div><strong>Try every ending</strong><p class="quiet">There are 5: three answers from Chloe and two from Nadia. The guide counts them.</p></div></div>` +
@@ -1098,14 +1094,10 @@ function watchRing() {
   ringWatch.observe(ring);
 }
 
-/* ===== The guide layer: ring, cue, guide panel, tips ===== */
-const CUE = '<span class="cue">Press this next</span>';
+/* ===== The guide layer: ring, guide panel, tips ===== */
 function setRing(el) {
   document.querySelectorAll(".click-next").forEach(b => b.classList.remove("click-next"));
-  document.querySelectorAll(".cue").forEach(c => c.remove());
-  if (!el) return;
-  el.classList.add("click-next");
-  el.insertAdjacentHTML("afterend", CUE);
+  if (el) el.classList.add("click-next");
 }
 
 function decorate() {
@@ -1170,13 +1162,13 @@ const overlap = (a, b) => a && b && a.left < b.right && b.left < a.right && a.to
 
 const grow = (r, m) => ({ left: r.left - m, right: r.right + m, top: r.top - m, bottom: r.bottom + m });
 const union = rs => rs.reduce((u, p) => ({ left: Math.min(u.left, p.left), right: Math.max(u.right, p.right), top: Math.min(u.top, p.top), bottom: Math.max(u.bottom, p.bottom) }));
-// What a tip must never cover: the next button with its "Press this next" label, and the screen's keep list.
+// What a tip must never cover: the next button, and the screen's keep list.
 // On a wide screen the ring is skipped when it is the target, which the tip never covers anyway.
 // A kept part inside a sticky box can slide anywhere down the page, so its whole column stays clear.
 function avoidAreas(el, phone) {
   const out = [], ring = $(".click-next");
   if (ring && (phone || (ring !== el && !el.contains(ring))))
-    out.push(grow(union([ring, ring.parentNode.querySelector(".cue")].filter(Boolean).map(x => x.getBoundingClientRect())), 12));
+    out.push(grow(ring.getBoundingClientRect(), 12));
   (SCREENS[S.screen].keep || []).forEach(sel => document.querySelectorAll("#main " + sel).forEach(k => {
     const r = grow(k.getBoundingClientRect(), 8);
     if (!phone && k.closest('[style*="sticky"]')) { r.top = -1e5; r.bottom = 1e5; }
@@ -1227,9 +1219,9 @@ function placeTip(d, el, opts) {
     return;
   }
   if (!opts.noScroll) el.scrollIntoView({ block: "nearest" });
-  // A button target counts together with its info icon and "Press this next" label, so the tip hides neither.
-  const parts = [el, ...(el.matches("button") ? [el.nextElementSibling, el.parentNode.querySelector(".cue")] : [])]
-    .filter(p => p && (p === el || p.matches(".i, .cue"))).map(p => p.getBoundingClientRect());
+  // A button target counts together with its info icon, so the tip hides neither.
+  const parts = [el, ...(el.matches("button") ? [el.nextElementSibling] : [])]
+    .filter(p => p && (p === el || p.matches(".i"))).map(p => p.getBoundingClientRect());
   const q = union(parts);
   q.height = q.bottom - q.top;
   const W = d.offsetWidth, H = d.offsetHeight, G = 22;
