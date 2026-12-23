@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel Keys</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  /* ---------- Base ---------- */
+  :root {
+    --bg: #F4F6F8;
+    --card: #FFFFFF;
+    --text: #1D2733;
+    --quiet: #566270;
+    --border: #D3D9E0;
+    --input: #7D8896;
+    --main: #2B4A68;
+    --main-hover: #1F3850;
+
+    --low: #1F5A8C;    --low-bg: #E3EEF8;
+    --medium: #744600; --medium-bg: #FBECCD;
+    --high: #98291C;   --high-bg: #FBE5E1;
+    --off: #566270;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 400 15px/1.5 "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  [hidden] { display: none !important; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+  :focus-visible { outline: 2px solid var(--main); outline-offset: 2px; }
+  [tabindex="-1"]:focus { outline: none; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: 26px; font-weight: 600; line-height: 1.3; }
+  h2 { font-size: 18px; font-weight: 600; line-height: 1.4; }
+  .mono { font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace; font-size: 14px; }
+  .quiet { color: var(--quiet); }
+  .small { font-size: 13px; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 40px; padding: 0 16px; border-radius: 8px;
+    font-family: inherit; font-size: 15px; font-weight: 600; line-height: 1; cursor: pointer;
+    border: 1px solid var(--main); background: var(--card); color: var(--main);
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn-main { background: var(--main); color: #fff; }
+  .btn-main:hover { background: var(--main-hover); border-color: var(--main-hover); }
+  .btn-main:active { background: #16293B; }
+  .btn-sec:hover { background: var(--bg); }
+  .btn-sec:active { background: var(--border); }
+  .btn-danger { border-color: var(--high); color: var(--high); }
+  .btn-danger:hover { background: var(--high-bg); }
+  .btn-danger:active { background: #F5D2CC; }
+  .link {
+    padding: 0; border: 0; background: none; cursor: pointer;
+    font: inherit; color: var(--main); text-decoration: underline; text-underline-offset: 3px;
+  }
+  .link:hover { color: var(--main-hover); text-decoration-thickness: 2px; }
+  .link:active { color: #16293B; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+
+  /* Fields */
+  .field { margin-top: 24px; }
+  .field > label { display: block; font-weight: 600; margin-bottom: 8px; }
+  .input {
+    width: 100%; height: 40px; padding: 0 12px;
+    font: inherit; color: var(--text); background: var(--card);
+    border: 1px solid var(--input); border-radius: 4px;
+  }
+  textarea.input { height: auto; min-height: 88px; padding: 8px 12px; resize: vertical; }
+  .input[aria-invalid="true"] { border-color: var(--high); border-width: 2px; }
+  .err { color: var(--high); font-weight: 600; margin-top: 8px; }
+  input[type="radio"] { width: 20px; height: 20px; margin: 0; accent-color: var(--main); flex: none; }
+
+  /* ---------- KEY LINE COMPONENT (same as keyline.html) ---------- */
+  .kl-scale, .kl-track { position: relative; margin-left: 8px; margin-right: 144px; }
+
+  .kl-scale { height: 20px; font-size: 13px; color: var(--quiet); }
+  .kl-scale span { position: absolute; top: 0; white-space: nowrap; transform: translateX(-50%); }
+  .kl-scale span:first-child { transform: translateX(-6px); }
+  .kl-scale span:last-child { transform: translateX(-100%); }
+  .kl-note { margin: 0 0 4px 8px; font-size: 13px; color: var(--quiet); }
+
+  .kl-track { height: 48px; }
+  .kl-tick { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--border); }
+
+  .kl-bar, .kl-dot, .kl-stop, .kl-date { position: absolute; top: 50%; }
+  .kl-bar {
+    left: 0; transform: translateY(-50%);
+    background: var(--c); border: 0 dashed var(--c);
+  }
+  .kl-dot {
+    left: 0; width: 14px; height: 14px; border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: var(--c); border: 2px solid var(--card);
+  }
+  .kl-stop { width: 3px; transform: translate(-50%, -50%); background: var(--c); }
+  .kl-date {
+    margin-left: 12px; transform: translateY(-50%);
+    font-size: 13px; font-weight: 600; color: var(--c); white-space: nowrap;
+  }
+
+  /* Thickness by level; the stop is always taller than its line. */
+  .kl--low    { --c: var(--low);    --t: 4px;  }
+  .kl--medium { --c: var(--medium); --t: 12px; }
+  .kl--high   { --c: var(--high);   --t: 28px; }
+  .kl-bar  { height: var(--t); }
+  .kl-stop { height: calc(var(--t) + 16px); }
+
+  /* Waiting: outline only, dashed, no fill. */
+  .kl--waiting .kl-bar { background: transparent; border-width: 2px; }
+
+  /* Turned off: stops at today, grey. */
+  .kl--off { --c: var(--off); }
+
+  .kl-bar, .kl-stop, .kl-date, .kl-dot {
+    transition: width 400ms ease, height 400ms ease, left 400ms ease,
+                background-color 400ms ease, border-color 400ms ease, color 400ms ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kl-bar, .kl-stop, .kl-date, .kl-dot { transition: none; }
+  }
+
+  /* Phones: the line keeps its marks, the date moves below it. */
+  @media (max-width: 799px) {
+    .kl-scale, .kl-track { margin-right: 8px; }
+    .kl-track { margin-bottom: 24px; }
+    .kl-date { top: 100%; margin-left: 0; transform: translateX(-100%); margin-top: 2px; }
+    .kl--off .kl-date { transform: translateX(-6px); }
+  }
+  /* ---------- end KEY LINE COMPONENT ---------- */
+
+  /* Key line additions for the stories: fade (A5), use dots and preview outline (B3). */
+  /* The drawing fades to 35%; its date label stays fully readable. */
+  .kl-bar, .kl-dot, .kl-stop {
+    transition: width 400ms ease, height 400ms ease, left 400ms ease,
+                background-color 400ms ease, border-color 400ms ease, opacity 400ms ease;
+  }
+  .is-faded .kl-bar, .is-faded .kl-dot, .is-faded .kl-stop { opacity: .35; }
+  .kl-use {
+    position: absolute; top: 50%; width: 10px; height: 10px; border-radius: 50%;
+    transform: translate(-50%, -50%); background: var(--c); border: 2px solid var(--card);
+  }
+  .kl-preview {
+    position: absolute; top: 50%; left: 0; transform: translateY(-50%);
+    height: calc(var(--t) + 12px); border: 2px dashed var(--c); border-radius: 4px;
+    opacity: 0; transition: opacity 150ms ease;
+  }
+  .kl-preview.is-on { opacity: 1; }
+  @media (prefers-reduced-motion: reduce) {
+    .kl-bar, .kl-dot, .kl-stop, .kl-preview { transition: none; }
+  }
+
+  /* ---------- Prototype bar ---------- */
+  .proto {
+    background: var(--text); color: #fff; font-size: 13px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0;
+    padding: 4px 16px; min-height: 40px;
+  }
+  .proto-tag { font-weight: 600; letter-spacing: .02em; padding-right: 12px; }
+  .proto-group {
+    display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+    padding: 0 12px; border-left: 1px solid #56626F;
+  }
+  .pbtn {
+    height: 32px; padding: 0 10px; border-radius: 4px; cursor: pointer;
+    font: inherit; font-weight: 600; color: #fff; background: transparent; border: 1px solid #8A96A3;
+  }
+  .pbtn:hover { background: #2E3A47; }
+  .pbtn:active { background: #3A4757; }
+  .pbtn[aria-pressed="true"] { background: #fff; color: var(--text); border-color: #fff; }
+  .pbtn:disabled { cursor: default; }
+  .pbtn--next { background: #fff; color: var(--text); border-color: #fff; }
+  .pbtn--next:hover { background: var(--border); }
+  .proto :focus-visible { outline-color: #fff; }
+
+  /* ---------- Top bar ---------- */
+  .topbar { background: var(--card); border-bottom: 1px solid var(--border); }
+  .topbar-in {
+    max-width: 1080px; margin: 0 auto; padding: 8px 16px; min-height: 56px;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 16px;
+  }
+  .brand { font-weight: 600; font-size: 18px; }
+  .who b { font-weight: 600; }
+  .who span { color: var(--quiet); }
+
+  /* ---------- Layout ---------- */
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 16px 64px; }
+  .wrap:focus { outline: none; }
+  .col { max-width: 760px; margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 24px; }
+  .stack > * + * { margin-top: 16px; }
+  .enter { animation: fade 160ms ease-out; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .enter { animation: none; } }
+
+  /* Rows: a label column beside a key line */
+  .rows { margin-top: 24px; }
+  .row { display: grid; grid-template-columns: 184px minmax(0, 1fr); gap: 0 16px; align-items: start; padding: 12px 0; }
+  .rows > .row + .row { border-top: 1px solid var(--border); }
+  .rows > .row--scale { padding: 0 0 4px; }
+  .row--scale > .row-line { grid-column: 2; }
+  .row-name { font-weight: 600; padding-top: 12px; }
+  .row-sub { color: var(--quiet); }
+  .caption { margin: 0 0 0 8px; }
+  .caption > span { display: block; color: var(--quiet); }
+  .lv { font-weight: 600; }
+  .lv--low { color: var(--low); }
+  .lv--medium { color: var(--medium); }
+  .lv--high { color: var(--high); }
+
+  .status { display: inline-block; padding: 0 8px; border-radius: 4px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+  .row .status { margin-top: 4px; }
+  .status--ready   { color: var(--low);    background: var(--low-bg); }
+  .status--waiting { color: var(--medium); background: var(--medium-bg); }
+  .status--declined{ color: var(--high);   background: var(--high-bg); }
+  .status--active  { color: var(--quiet);  border: 1px solid var(--border); }
+  .status--off     { color: var(--off);    background: var(--bg); border: 1px solid var(--border); }
+
+  .tag { display: inline-block; padding: 0 6px; border: 1px solid var(--border); border-radius: 4px; font-size: 13px; font-weight: 600; color: var(--quiet); }
+
+  /* Key facts */
+  .facts { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 4px 16px; margin: 0; }
+  .facts dt { font-weight: 600; color: var(--quiet); }
+  .facts dd { margin: 0; }
+  .facts + .facts { margin-top: 16px; }
+  .block { margin-top: 24px; }
+
+  /* Solo key line (one line with its scale) */
+  .solo { margin-top: 24px; }
+  .solo .caption { margin-top: 0; }
+  .solo--roomy { margin: 40px 0 32px; }
+
+  /* ---------- Request sentence ---------- */
+  .sentence { font-size: 30px; line-height: 1.6; }
+  .blank {
+    font: inherit; font-weight: 600; color: var(--text);
+    background: transparent; border: 0; border-bottom: 2px solid var(--input); border-radius: 0;
+    padding: 0 2px; margin: 0; min-width: 4em; max-width: 100%; height: auto; line-height: 1.3;
+  }
+  .blank:hover { border-bottom-color: var(--main); }
+  .blank--err { border-bottom-color: var(--high); border-bottom-width: 3px; }
+  select.blank { appearance: none; -webkit-appearance: none; padding-right: .9em; cursor: pointer; }
+  .blank-sel { position: relative; display: inline-block; max-width: 100%; }
+  .blank-sel::after {
+    content: "▾"; position: absolute; right: 2px; top: 50%; transform: translateY(-50%);
+    font-size: .6em; color: var(--quiet); pointer-events: none;
+  }
+  .filled { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px; margin-top: 24px; }
+  .notice { margin: 16px 0 0; padding: 16px; border: 1px solid var(--border); border-radius: 8px; min-width: 0; }
+  .notice legend { float: left; width: 100%; padding: 0; font-weight: 600; }
+  .notice legend + * { clear: both; }
+  .radio { display: flex; gap: 12px; align-items: center; min-height: 40px; cursor: pointer; }
+  .access { border: 0; padding: 0; margin: 32px 0 0; min-width: 0; }
+  .access legend, .section-title { padding: 0; font-size: 18px; font-weight: 600; }
+  .opt { border: 1px solid transparent; border-radius: 8px; padding: 12px; cursor: pointer; }
+  .rows > .opt + .opt { border-top-color: transparent; }
+  .opt:hover { background: var(--bg); }
+  .opt:has(input:checked) { border-color: var(--main); }
+  .rows > .opt.row--scale { padding: 0 12px 4px; cursor: default; }
+  .rows > .opt.row--scale:hover { background: none; }
+  .opt-label { display: flex; gap: 12px; align-items: flex-start; padding-top: 12px; }
+  .opt-label .row-name { padding-top: 0; }
+  .opt .row-name, .opt .row-sub, .opt .row-line, .opt .caption { display: block; }
+  .outcome { margin-top: 24px; font-weight: 600; }
+  .send { margin-top: 16px; }
+  .proto-note {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px;
+    background: var(--text); color: #fff; border-radius: 8px; padding: 12px 16px;
+  }
+  .proto-note .link { color: #fff; }
+  .proto-note .link:focus-visible { outline-color: #fff; }
+
+  /* ---------- Chat ---------- */
+  .chat {
+    display: grid; grid-template-columns: 200px minmax(0, 1fr);
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; min-height: 400px;
+  }
+  .chat-side { background: var(--bg); border-right: 1px solid var(--border); padding: 16px 12px; }
+  .chat-ws { font-weight: 600; padding: 0 8px; margin-bottom: 16px; }
+  .chat-side ul { list-style: none; margin: 0; padding: 0; }
+  .chat-side li { padding: 4px 8px; border-radius: 4px; color: var(--quiet); display: flex; justify-content: space-between; align-items: center; }
+  .chat-side li[aria-current] { background: var(--card); color: var(--text); font-weight: 600; }
+  .unread { width: 8px; height: 8px; border-radius: 50%; background: var(--main); }
+  .chat-main { padding: 24px; }
+  .msg-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+  .msg-from { font-weight: 600; }
+  .msg-time { margin-left: auto; color: var(--quiet); font-size: 13px; }
+  .msg-body > * + * { margin-top: 12px; }
+  .msg-title { font-weight: 600; font-size: 18px; line-height: 1.4; }
+  .msg-body .actions { margin-top: 20px; }
+  .msg-body .facts { margin-top: 16px; }
+
+  /* ---------- Decision page ---------- */
+  .decide-head { margin-bottom: 24px; }
+  .decide-head p { margin-top: 4px; }
+  .decide-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 24px; align-items: start; }
+  .decide-grid .rows { margin-top: 0; }
+  .decision { border: 0; padding: 0; margin: 16px 0 0; min-width: 0; }
+  .choice { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+  .choice + .choice { margin-top: 4px; }
+  .choice:hover { background: var(--bg); }
+  .choice:has(input:checked) { border-color: var(--main); }
+  .choice input { margin-top: 2px; }
+  .choice-name { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-weight: 600; }
+  .choice-desc { display: block; color: var(--quiet); }
+  .warn { margin-top: 16px; padding: 12px 16px; border-radius: 8px; background: var(--high-bg); color: var(--high); font-weight: 600; }
+  .done { margin-top: 16px; font-weight: 600; }
+
+  /* ---------- Key page ---------- */
+  .title-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+  .title-row .status { font-size: 15px; padding: 2px 10px; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 24px 0; }
+
+  dialog {
+    width: min(440px, calc(100vw - 32px)); padding: 24px; border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text); box-shadow: 0 8px 32px rgba(29, 39, 51, .24);
+  }
+  dialog::backdrop { background: rgba(29, 39, 51, .45); }
+  dialog p { margin: 8px 0 24px; }
+
+  /* ---------- Phones ---------- */
+  @media (max-width: 799px) {
+    .wrap { padding-top: 24px; }
+    .row { grid-template-columns: minmax(0, 1fr); }
+    .row--scale > .row-line { grid-column: 1; }
+    .row-name { padding-top: 0; padding-bottom: 4px; }
+    .row .status { margin-bottom: 8px; }
+    .opt-label { padding-top: 0; padding-bottom: 8px; }
+    .decide-grid { grid-template-columns: minmax(0, 1fr); }
+    .chat { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+    .chat-side { border-right: 0; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+    .chat-ws { margin: 0; }
+    .chat-side ul { display: flex; flex-wrap: wrap; gap: 4px; }
+    .chat-side li { gap: 8px; }
+    .facts { grid-template-columns: 104px minmax(0, 1fr); }
+  }
+  @media (max-width: 479px) {
+    .sentence { font-size: 20px; }
+    .kl-use { width: 7px; height: 7px; border-width: 1px; }
+    .card, .chat-main { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="proto" id="proto" role="region" aria-label="Prototype controls"></div>
+<header class="topbar">
+  <div class="topbar-in">
+    <span class="brand">Kestrel Keys</span>
+    <span class="who" id="who"></span>
+  </div>
+</header>
+<main id="main" class="wrap"></main>
+
+<script>
+/* ---------- KEY LINE COMPONENT (same as keyline.html) ---------- */
+const KL_MARKS = [
+  { id: "today", label: "Today",    pos: 0 },
+  { id: "14d",   label: "14 days",  pos: 100 / 3 },
+  { id: "30d",   label: "30 days",  pos: 200 / 3 },
+  { id: "6m",    label: "6 months", pos: 100 }
+];
+const klPos = id => KL_MARKS.find(m => m.id === id).pos;
+
+// The shared row of marks. Pass notToScale only the first time it appears.
+function renderScale({ notToScale = false } = {}) {
+  const frag = document.createDocumentFragment();
+  if (notToScale) {
+    const note = document.createElement("p");
+    note.className = "kl-note";
+    note.textContent = "Not to scale";
+    frag.append(note);
+  }
+  const scale = document.createElement("div");
+  scale.className = "kl-scale";
+  scale.setAttribute("aria-hidden", "true");
+  KL_MARKS.forEach(m => {
+    const s = document.createElement("span");
+    s.style.left = m.pos + "%";
+    s.textContent = m.label;
+    scale.append(s);
+  });
+  frag.append(scale);
+  return frag;
+}
+
+// opts: { level: "low"|"medium"|"high", state: "active"|"waiting"|"off",
+//         length: "14d"|"30d"|"6m", endLabel: "6 January 2027", text: "Low access until 6 January 2027" }
+function renderKeyLine(opts) {
+  const el = document.createElement("div");
+  el.className = "kl";
+  el.innerHTML =
+    '<div class="kl-track" aria-hidden="true">' +
+      KL_MARKS.map(m => '<i class="kl-tick" style="left:' + m.pos + '%"></i>').join("") +
+      '<div class="kl-bar"></div><div class="kl-dot"></div><div class="kl-stop"></div><div class="kl-date"></div>' +
+    '</div><span class="sr-only"></span>';
+  updateKeyLine(el, opts);
+  return el;
+}
+
+// Changes the same elements in place, so the 400ms change plays.
+function updateKeyLine(el, { level, state = "active", length, endLabel = "", text }) {
+  el.className = "kl kl--" + level + (state === "active" ? "" : " kl--" + state);
+  const end = state === "off" ? 0 : klPos(length);
+  el.querySelector(".kl-bar").style.width = end + "%";
+  el.querySelector(".kl-stop").style.left = end + "%";
+  const date = el.querySelector(".kl-date");
+  date.style.left = end + "%";
+  date.textContent = endLabel;
+  el.querySelector(".sr-only").textContent = text;
+}
+/* ---------- end KEY LINE COMPONENT ---------- */
+
+// Additions for B3: one dot per day used, and an outline previewing a longer life.
+function setUseDots(el, count, length) {
+  const track = el.querySelector(".kl-track");
+  const end = klPos(length);
+  for (let i = 0; i < count; i++) {
+    const d = document.createElement("i");
+    d.className = "kl-use";
+    d.style.left = (end * (i + 0.5) / count) + "%";
+    track.append(d);
+  }
+}
+function setPreview(el, length) {
+  let p = el.querySelector(".kl-preview");
+  if (!p) {
+    p = document.createElement("div");
+    p.className = "kl-preview";
+    el.querySelector(".kl-track").prepend(p);
+  }
+  if (length) p.style.width = klPos(length) + "%";
+  p.classList.toggle("is-on", !!length);
+}
+
+/* ---------- Mock data (from HANDOFF.md section 10 and UI.md section 8) ---------- */
+const DATA = {
+  people: {
+    sam:   { name: "Sam Whitaker", role: "Platform engineer" },
+    chloe: { name: "Chloe Martin", role: "Tool admin, code repository" },
+    nadia: { name: "Nadia Haddad", role: "Sales analyst" }
+  },
+  jobs: ["publish releases", "post alerts", "read data for a dashboard", "read data for a report",
+         "open tickets", "fix an outage", "something else"],
+  tools: ["the code repository", "the CRM", "Slack", "cloud hosting", "the support desk",
+          "payments", "the HR system", "email marketing"],
+  a: {
+    uses: "the mobile app release script",
+    job: "publish releases",
+    tool: "the code repository",
+    detail: "Publish the mobile app release",
+    reason: "The script failed once with a permission error",
+    note: "This covers the release. The script doesn't need admin rights.",
+    usedBy: "Release script for the mobile app",
+    purpose: "Publishes the mobile app release",
+    manager: "Arjun Mehta",
+    sent: "10:00",
+    decided: "13:00",
+    today: "23 December 2026",
+    approvedOn: "23 December 2026"
+  },
+  b: {
+    uses: "the regional sales dashboard",
+    job: "read data for a dashboard",
+    tool: "the CRM",
+    detail: "Show weekly sales by region",
+    access: "Read sales totals by region",
+    purpose: "Feeds the regional sales dashboard",
+    breaks: "Regional leads lose their weekly numbers",
+    manager: "Priya Nair",
+    day10: "2 January 2027"
+  },
+  lines: {
+    starter: { level: "low",    length: "14d", endLabel: "6 January 2027",  text: "Low access until 6 January 2027" },
+    less:    { level: "medium", length: "6m",  endLabel: "23 June 2027",    text: "Medium access until 23 June 2027" },
+    asked:   { level: "high",   length: "30d", endLabel: "22 January 2027", text: "High access until 22 January 2027" },
+    waiting: { level: "high",   state: "waiting", length: "30d",
+               text: "High access, waiting. Chloe Martin decides by 10:00 tomorrow, 24 December" },
+    kept:    { level: "low",    length: "6m",  endLabel: "2 July 2027",     text: "Low access until 2 July 2027" },
+    bOff:    { level: "low",    state: "off", length: "14d", endLabel: "2 January 2027",
+               text: "Low access, turned off on 2 January 2027" }
+  }
+};
+const L = DATA.lines;
+const A = DATA.a, B = DATA.b;
+const SAM_CHANNELS = ["# deploys", "# platform"];
+const NADIA_CHANNELS = ["# general"];
+
+/* ---------- State ---------- */
+const freshA = () => ({
+  uses: A.uses, job: A.job, tool: A.tool, detail: A.detail,
+  access: "admin", reason: A.reason,
+  decision: "less", notes: { less: A.note, asked: "", decline: "" }, decided: false,
+  keyOff: false
+});
+const freshB = () => ({
+  uses: B.uses, job: B.job, tool: B.tool, detail: B.detail,
+  similar: "different", breaks: B.breaks, result: null
+});
+const S = { story: "A", screen: "A1", a: freshA(), b: freshB(), noteAt: {} };
+
+/* ---------- Small helpers ---------- */
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const WORD = { low: "Low", medium: "Medium", high: "High" };
+const lv = level => '<b class="lv lv--' + level + '">' + WORD[level] + "</b>";
+const badge = (text, kind) => '<span class="status status--' + kind + '">' + text + "</span>";
+const facts = rows => '<dl class="facts">' + rows.map(([k, v]) => "<dt>" + k + "</dt><dd>" + v + "</dd>").join("") + "</dl>";
+const opts = list => list.map(v => '<option value="' + esc(v) + '">' + esc(v) + "</option>").join("");
+
+// Key lines and scales are written as placeholders, then filled with the component.
+let slots = [];
+let noteShown = false;
+const slot = o => { slots.push({ line: o }); return '<div data-slot="' + (slots.length - 1) + '"></div>'; };
+const scaleSlot = () => { slots.push({ scale: true }); return '<div data-slot="' + (slots.length - 1) + '"></div>'; };
+
+function fillSlots(root, person) {
+  root.querySelectorAll("[data-slot]").forEach(ph => {
+    const s = slots[+ph.dataset.slot];
+    if (s.scale) {
+      // "Not to scale" the first time each person sees the scale.
+      const seenAt = S.noteAt[person];
+      const show = !noteShown && (!seenAt || seenAt === S.screen);
+      if (show) { S.noteAt[person] = S.screen; noteShown = true; }
+      ph.replaceWith(renderScale({ notToScale: show }));
+    } else {
+      const el = renderKeyLine(s.line);
+      if (s.line.id) el.id = s.line.id;
+      ph.replaceWith(el);
+    }
+  });
+}
+
+// Draws a line in one state, then changes it so the movement plays.
+function animateTo(el, o) {
+  void el.offsetWidth;
+  requestAnimationFrame(() => requestAnimationFrame(() => updateKeyLine(el, o)));
+}
+
+const scaleRow = (cls = "") => '<div class="row row--scale ' + cls + '"><div class="row-line">' + scaleSlot() + "</div></div>";
+
+function lineRow(o) {
+  return '<div class="row ' + (o.cls || "") + '"' + (o.attrs || "") + ">" +
+    "<div><div class=\"row-name\">" + o.name + "</div>" +
+    (o.sub ? '<div class="row-sub">' + o.sub + "</div>" : "") +
+    (o.status ? badge(o.status[0], o.status[1]) : "") + "</div>" +
+    '<div class="row-line">' + slot(o.line) +
+    '<p class="caption">' + lv(o.line.level) + " · " + o.caption +
+    (o.details || []).map(d => "<span>" + d + "</span>").join("") + "</p></div></div>";
+}
+
+function chat({ channels, time, body, title }) {
+  return '<div class="col"><h1 class="sr-only" tabindex="-1">' + title + "</h1>" +
+    '<div class="chat"><nav class="chat-side" aria-label="Channels"><p class="chat-ws">Kestrel</p><ul>' +
+    channels.map(c => '<li class="mono">' + c + "</li>").join("") +
+    '<li aria-current="page">Kestrel Keys <span class="unread" aria-hidden="true"></span><span class="sr-only">, new message</span></li>' +
+    '</ul></nav><div class="chat-main"><article class="msg"><div class="msg-head">' +
+    '<span class="msg-from">Kestrel Keys</span><span class="tag">App</span><span class="msg-time">' + time + "</span></div>" +
+    '<div class="msg-body">' + body + "</div></article></div></div></div>";
+}
+
+const protoNote = (text, linkText) =>
+  '<div class="proto-note"><span>' + text + '</span><button type="button" class="link" id="fix">' + linkText + "</button></div>";
+
+/* ---------- The request sentence (A2 and B1) ---------- */
+function sentenceHTML() {
+  return '<p class="sentence">I need a key for ' +
+    '<label class="sr-only" for="f-uses">What will use the key</label>' +
+    '<input id="f-uses" class="blank" type="text" autocomplete="off" aria-describedby="err-uses"> to ' +
+    '<label class="sr-only" for="f-job">What is the job</label>' +
+    '<span class="blank-sel"><select id="f-job" class="blank" data-k="job">' + opts(DATA.jobs) + "</select></span> in " +
+    '<label class="sr-only" for="f-tool">Which tool</label>' +
+    '<span class="blank-sel"><select id="f-tool" class="blank" data-k="tool">' + opts(DATA.tools) + "</select></span>.</p>" +
+    '<p class="err" id="err-uses" hidden>Add the name of the script, dashboard or bot</p>' +
+    '<div class="field"><label for="f-detail">Detail, optional</label><input id="f-detail" class="input" type="text" autocomplete="off"></div>';
+}
+
+const measure = document.createElement("canvas").getContext("2d");
+function sizeBlank(el) {
+  const cs = getComputedStyle(el);
+  measure.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily;
+  const isSel = el.tagName === "SELECT";
+  const text = isSel ? el.options[el.selectedIndex].text : el.value;
+  const pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+  el.style.width = Math.ceil(measure.measureText(text).width + pad + (isSel ? 0 : 4)) + "px";
+}
+
+function setUsesError(root, on) {
+  const u = root.querySelector("#f-uses");
+  root.querySelector("#err-uses").hidden = !on;
+  u.classList.toggle("blank--err", on);
+  u.setAttribute("aria-invalid", on ? "true" : "false");
+}
+
+function mountSentence(root, st, onChange) {
+  const uses = root.querySelector("#f-uses"), job = root.querySelector("#f-job"),
+        tool = root.querySelector("#f-tool"), detail = root.querySelector("#f-detail");
+  uses.value = st.uses; job.value = st.job; tool.value = st.tool; detail.value = st.detail;
+  [uses, job, tool].forEach(sizeBlank);
+  uses.addEventListener("input", () => {
+    st.uses = uses.value; sizeBlank(uses);
+    if (uses.value.trim()) setUsesError(root, false);
+  });
+  uses.addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
+  [job, tool].forEach(sel => {
+    sel.addEventListener("change", () => { st[sel.dataset.k] = sel.value; sizeBlank(sel); onChange(); });
+    sel.addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); try { sel.showPicker(); } catch (_) {} }
+    });
+  });
+  detail.addEventListener("input", () => { st.detail = detail.value; });
+}
+
+function usesOk(root, st) {
+  const ok = !!st.uses.trim();
+  setUsesError(root, !ok);
+  if (!ok) root.querySelector("#f-uses").focus();
+  return ok;
+}
+
+/* ---------- Screens ---------- */
+const SCREENS = {
+
+  /* A1. Start, in chat */
+  A1: {
+    person: "sam",
+    html: () => chat({
+      title: "Kestrel Keys messages", channels: SAM_CHANNELS, time: "09:58",
+      body: "<p>Need a key for a script, dashboard or bot?</p>" +
+        "<p>Answer three questions. Basic access is ready in minutes, with no approval.</p>" +
+        '<div class="actions"><button type="button" class="btn btn-main" data-go="A2">Request a key</button></div>'
+    })
+  },
+
+  /* A2. The request sentence */
+  A2: {
+    person: "sam",
+    html: () => '<div class="col"><section class="card">' +
+      '<h1 class="sr-only" tabindex="-1">Request a key</h1>' +
+      sentenceHTML() +
+      '<div class="notice"><p><b>A similar key exists.</b> <span class="mono">K-007</span> publishes each release from the release pipeline. ' +
+      "It has no current owner, so there is nobody to ask about sharing it. You can carry on.</p></div>" +
+      '<p class="filled"><span>Owner: Sam Whitaker · Manager: ' + A.manager + '</span><span class="quiet">Filled in for you</span></p>' +
+      '<fieldset class="access"><legend>How much access?</legend><div class="rows">' +
+        '<div class="row row--scale opt"><div class="row-line">' + scaleSlot() + "</div></div>" +
+        accessOpt("starter", "Starter", "Test repository only", L.starter, "ready in minutes") +
+        accessOpt("less", "Write to one repository", "Usually enough for this job", L.less, "Chloe Martin, 4 working hours") +
+        accessOpt("admin", "Admin rights on every repository", "", L.asked, "Chloe Martin, 1 working day") +
+      "</div></fieldset>" +
+      '<div class="field" id="reason-field"><label for="f-reason">Why isn\'t the starter key enough?</label>' +
+        '<input id="f-reason" class="input" type="text" autocomplete="off" aria-describedby="err-reason">' +
+        '<p class="err" id="err-reason" hidden>Say why the starter key isn\'t enough.</p></div>' +
+      '<p class="outcome" id="outcome" aria-live="polite"></p>' +
+      '<div class="send" id="send-area"></div>' +
+      "</section></div>",
+    mount(root) {
+      const st = S.a;
+      const reason = root.querySelector("#f-reason");
+      reason.value = st.reason;
+      mountSentence(root, st, () => updateA2(root));
+      root.querySelectorAll('input[name="access"]').forEach(r => {
+        r.checked = r.value === st.access;
+        r.addEventListener("change", () => { st.access = r.value; updateA2(root); });
+      });
+      reason.addEventListener("input", () => {
+        st.reason = reason.value;
+        if (reason.value.trim()) { root.querySelector("#err-reason").hidden = true; reason.removeAttribute("aria-invalid"); }
+      });
+      updateA2(root);
+    }
+  },
+
+  /* A3. Request sent */
+  A3: {
+    person: "sam",
+    html: () => '<div class="col"><section class="card">' +
+      '<h1 tabindex="-1">Your starter key is ready. Wider access is with Chloe.</h1>' +
+      '<p class="quiet">Request R-2 · Sent today at ' + A.sent + "</p>" +
+      '<div class="rows">' + scaleRow() +
+        lineRow({ name: "Starter key", status: ["Ready", "ready"], line: L.starter,
+          caption: "test repository only", details: ["Ends 6 January 2027, unless kept", "Delivered securely"] }) +
+        lineRow({ name: "Admin rights", status: ["Waiting", "waiting"], line: L.waiting,
+          caption: "every repository", details: ["Chloe Martin decides by 10:00 tomorrow, 24 December", "You'll get the answer in Slack"] }) +
+      "</div>" +
+      '<div class="block">' + facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose]]) + "</div>" +
+      "</section></div>"
+  },
+
+  /* A4. Chloe's message, in chat */
+  A4: {
+    person: "chloe",
+    html: () => chat({
+      title: "Kestrel Keys messages", channels: SAM_CHANNELS, time: "10:00",
+      body: '<p class="msg-title">Sam Whitaker is requesting admin rights on every repository</p>' +
+        "<p>" + lv("high") + " · Decide by 10:00 tomorrow · Security has been told</p>" +
+        facts([["For", A.usedBy], ["Reason", '"' + esc(S.a.reason) + '"']]) +
+        '<div class="actions"><button type="button" class="btn btn-main" data-go="A5">Review request</button></div>' +
+        '<p class="quiet">Sam already has a starter key, so work isn\'t fully blocked.</p>'
+    })
+  },
+
+  /* A5. The decision page */
+  A5: {
+    person: "chloe",
+    wide: true,
+    html: () => {
+      const st = S.a;
+      return '<div class="decide-head"><h1 tabindex="-1">Sam Whitaker is requesting admin rights on every repository</h1>' +
+        '<p class="quiet">R-2 · Platform engineer · Decide by 10:00, 24 December</p></div>' +
+        '<div class="decide-grid"><section class="card" aria-label="The request">' +
+          '<div class="rows">' + scaleRow() +
+            lineRow({ name: "What Sam asked for", sub: "Admin rights, every repository", line: L.asked, attrs: ' data-show="asked"',
+              caption: "until 22 January 2027", details: ["If it leaked: every repository could be changed or deleted"] }) +
+            lineRow({ name: "What this job usually needs", sub: "Write, mobile app repository", line: L.less, attrs: ' data-show="less"',
+              caption: "until 23 June 2027", details: ["If it leaked: one repository could be changed"] }) +
+            lineRow({ name: "Starter key", sub: "Sam keeps it", line: L.starter, attrs: ' data-show="starter" hidden',
+              caption: "test repository only", details: ["Ends 6 January 2027"] }) +
+          "</div>" +
+          '<div class="block">' + facts([
+            ["Reason", '"' + esc(st.reason) + '"'],
+            ["Used by", A.usedBy],
+            ["Similar key", '<span class="mono">K-007</span> publishes each release. It has admin rights and no owner.'],
+            ["Right now", "Sam has a starter key for the test repository"],
+            ["Security", "Told at 10:00. They can pause this key, but they are not a second approver."]
+          ]) + "</div>" +
+        "</section>" +
+        '<section class="card" aria-labelledby="dec-title" id="decision-area">' + decisionHTML() + "</section></div>";
+    },
+    mount(root) { mountDecision(root); }
+  },
+
+  /* A6. Outcome, back with Sam */
+  A6: {
+    person: "sam",
+    html: () => {
+      const st = S.a, note = st.notes[st.decision].trim();
+      const quote = note ? '<p>Chloe: "' + esc(note) + '"</p>' : "";
+      let body;
+      if (st.decision === "less") {
+        body = '<p class="msg-title">Your key is ready, with less access than you asked for</p>' +
+          "<p>Write to the mobile app repository · " + lv("medium") + "</p>" +
+          '<div class="solo">' + scaleSlot() + slot({ ...L.waiting, id: "a6-line" }) + "</div>" +
+          facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose], ["Ends", "23 June 2027. We'll ask you 14 and 3 days before."]]) +
+          quote +
+          '<div class="actions"><button type="button" class="btn btn-main" data-go="A7">View key</button>' +
+          '<span>Not enough? <button type="button" class="link" data-go="A2">Ask for more</button></span></div>';
+      } else if (st.decision === "asked") {
+        body = '<p class="msg-title">Your key is ready</p>' +
+          "<p>Admin rights on every repository · " + lv("high") + "</p>" +
+          '<div class="solo">' + scaleSlot() + slot({ ...L.waiting, id: "a6-line" }) + "</div>" +
+          facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose], ["Ends", "22 January 2027. Chloe must decide again to extend it."]]) +
+          "<p>Security has been told and can pause this key.</p>" + quote +
+          '<div class="actions"><button type="button" class="btn btn-main" data-go="A7">View key</button></div>';
+      } else {
+        body = '<p class="msg-title">Your request for wider access was declined</p>' + quote +
+          "<p>Your starter key still works.</p>" +
+          '<div class="solo">' + scaleSlot() + slot(L.starter) +
+          '<p class="caption">' + lv("low") + " · test repository only</p></div>" +
+          facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose], ["Ends", "6 January 2027, unless kept"]]) +
+          '<div class="actions"><button type="button" class="btn btn-main" data-go="A2">Change my request</button></div>';
+      }
+      return chat({ title: "Kestrel Keys messages", channels: SAM_CHANNELS, time: A.decided, body });
+    },
+    mount(root) {
+      const el = root.querySelector("#a6-line");
+      if (el) animateTo(el, S.a.decision === "less" ? L.less : L.asked);
+    }
+  },
+
+  /* A7. The key page */
+  A7: {
+    person: "sam",
+    html: () => {
+      const st = S.a, asked = st.decision === "asked";
+      const line = asked ? L.asked : L.less;
+      const level = asked ? "high" : "medium";
+      const canDo = asked ? "Admin rights on every repository (High)" : "Write to the mobile app repository (Medium)";
+      const off = st.keyOff;
+      return '<div class="col"><section class="card">' +
+        '<div class="title-row"><h1 tabindex="-1">' + A.usedBy + '</h1><span id="a7-status" aria-live="polite">' +
+          (off ? badge("Turned off", "off") : badge("Active", "active")) + "</span></div>" +
+        '<div class="solo">' + scaleSlot() + slot({ ...(off ? offLine(line) : line), id: "a7-line" }) +
+          '<p class="caption">' + lv(level) + " · " + (asked ? "every repository" : "mobile app repository") + "</p></div>" +
+        '<div class="block">' +
+          facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose],
+                 ["Ends", '<span id="a7-ends">' + (off ? "Turned off on 23 December 2026" : line.endLabel) + "</span>"]]) +
+          facts([["Can do", canDo], ["Can turn off", "Sam Whitaker, Chloe Martin, or security"],
+                 ["Approved by", "Chloe Martin, " + A.approvedOn]]) +
+        "</div>" +
+        (off ? "" :
+          '<div id="a7-actions"><hr><div class="actions">' +
+          '<button type="button" class="btn btn-danger" id="turn-off">Turn off this key</button>' +
+          '<button type="button" class="link" id="report-leak">Report a leak</button></div></div>') +
+        "</section></div>" +
+        '<dialog id="dlg-off" aria-labelledby="dlg-off-t"><h2 id="dlg-off-t">Turn off this key?</h2>' +
+          "<p>The release script for the mobile app will stop working.</p>" +
+          '<div class="actions"><button type="button" class="btn btn-main" id="dlg-off-yes">Turn off</button>' +
+          '<button type="button" class="btn btn-sec" id="dlg-off-no">Keep it on</button></div></dialog>' +
+        '<dialog id="dlg-leak" aria-labelledby="dlg-leak-t"><h2 id="dlg-leak-t">Report a leak?</h2>' +
+          "<p>The key is turned off at once, and Chloe and security are told.</p>" +
+          '<div class="actions"><button type="button" class="btn btn-main" id="dlg-leak-yes">Turn off and report</button>' +
+          '<button type="button" class="btn btn-sec" id="dlg-leak-no">Cancel</button></div></dialog>';
+    },
+    mount(root) {
+      if (S.a.keyOff) return;
+      const offDlg = root.querySelector("#dlg-off"), leakDlg = root.querySelector("#dlg-leak");
+      root.querySelector("#turn-off").addEventListener("click", () => offDlg.showModal());
+      root.querySelector("#report-leak").addEventListener("click", () => leakDlg.showModal());
+      root.querySelector("#dlg-off-no").addEventListener("click", () => offDlg.close());
+      root.querySelector("#dlg-leak-no").addEventListener("click", () => leakDlg.close());
+      const turnOff = dlg => {
+        dlg.close();
+        S.a.keyOff = true;
+        const line = S.a.decision === "asked" ? L.asked : L.less;
+        updateKeyLine(root.querySelector("#a7-line"), offLine(line));
+        root.querySelector("#a7-status").innerHTML = badge("Turned off", "off");
+        root.querySelector("#a7-ends").textContent = "Turned off on 23 December 2026";
+        root.querySelector("#a7-actions").remove();
+        root.querySelector("h1").focus();
+      };
+      root.querySelector("#dlg-off-yes").addEventListener("click", () => turnOff(offDlg));
+      root.querySelector("#dlg-leak-yes").addEventListener("click", () => turnOff(leakDlg));
+    }
+  },
+
+  /* B1. The request sentence */
+  B1: {
+    person: "nadia",
+    html: () => '<div class="col"><section class="card">' +
+      '<h1 class="sr-only" tabindex="-1">Request a key</h1>' +
+      sentenceHTML() +
+      '<fieldset class="notice"><legend>A similar key exists</legend>' +
+        '<p><span class="mono">K-003</span> shows sales numbers to the sales team. Owner: Priya Nair.</p>' +
+        '<label class="radio"><input type="radio" name="similar" value="same"> It\'s the same job. Ask Priya to share it</label>' +
+        '<label class="radio"><input type="radio" name="similar" value="different"> It\'s a different job. I need my own key</label>' +
+      "</fieldset>" +
+      '<p class="filled"><span>Owner: Nadia Haddad · Manager: ' + B.manager + '</span><span class="quiet">Filled in for you</span></p>' +
+      '<section class="access" aria-labelledby="acc-t"><h2 id="acc-t">How much access?</h2><div class="rows">' +
+        scaleRow() +
+        lineRow({ name: "Starter", sub: B.access, line: L.starter, caption: "ends in 14 days unless kept" }) +
+      "</div></section>" +
+      '<p class="outcome">You\'ll get a starter key in minutes. Nobody needs to approve it. It can\'t see customer records.</p>' +
+      '<div class="send" id="send-area"></div>' +
+      "</section></div>",
+    mount(root) {
+      const st = S.b;
+      mountSentence(root, st, () => updateB1(root));
+      root.querySelectorAll('input[name="similar"]').forEach(r => {
+        r.checked = r.value === st.similar;
+        r.addEventListener("change", () => { st.similar = r.value; updateB1(root); });
+      });
+      updateB1(root);
+    }
+  },
+
+  /* B2. Ready */
+  B2: {
+    person: "nadia",
+    html: () => '<div class="col"><section class="card">' +
+      '<h1 tabindex="-1">Your starter key is ready</h1>' +
+      '<p class="quiet">It took 3 minutes. Nobody had to approve it.</p>' +
+      '<div class="solo">' + scaleSlot() + slot(L.starter) +
+        '<p class="caption">' + B.access + " · " + lv("low") + "<span>Delivered securely.</span></p></div>" +
+      '<div class="block">' + facts([["Owner", "Nadia Haddad"], ["Purpose", B.purpose], ["Ends", "6 January 2027, unless kept"]]) + "</div>" +
+      '<p class="block">On 2 January we\'ll ask if you still need it.</p>' +
+      "</section></div>"
+  },
+
+  /* B3. Day 10, in chat */
+  B3: {
+    person: "nadia",
+    html: () => chat({
+      title: "Kestrel Keys messages", channels: NADIA_CHANNELS, time: B.day10,
+      body: '<p class="msg-title">Still need your key for the regional sales dashboard?</p>' +
+        "<p>It was used on each of the last 10 days. It stops working on 6 January unless you keep it.</p>" +
+        '<div class="solo">' + slot({ ...L.starter, id: "b3-line", text: "Low access until 6 January 2027. Used on 10 of 10 days" }) +
+          '<p class="caption">' + lv("low") + " · " + B.access.toLowerCase() + "<span>Used on 10 of 10 days</span></p></div>" +
+        '<div class="field"><label for="f-breaks">What would break without it?</label>' +
+          '<input id="f-breaks" class="input" type="text" autocomplete="off"></div>' +
+        '<div class="actions"><button type="button" class="btn btn-main" id="keep">Keep for 6 months</button>' +
+          '<button type="button" class="btn btn-sec" id="end">Turn it off</button></div>'
+    }),
+    mount(root) {
+      const line = root.querySelector("#b3-line");
+      setUseDots(line, 10, "14d");
+      const breaks = root.querySelector("#f-breaks");
+      breaks.value = S.b.breaks;
+      breaks.addEventListener("input", () => { S.b.breaks = breaks.value; });
+      const keep = root.querySelector("#keep");
+      ["mouseenter", "focus"].forEach(ev => keep.addEventListener(ev, () => setPreview(line, "6m")));
+      ["mouseleave", "blur"].forEach(ev => keep.addEventListener(ev, () => setPreview(line, null)));
+      keep.addEventListener("click", () => { S.b.result = "keep"; go("B4"); });
+      root.querySelector("#end").addEventListener("click", () => { S.b.result = "off"; go("B4"); });
+    }
+  },
+
+  /* B4. Result */
+  B4: {
+    person: "nadia",
+    html: () => {
+      const kept = S.b.result === "keep";
+      return '<div class="col"><section class="card">' +
+        '<div class="title-row"><h1 tabindex="-1">' + (kept ? "Kept until 2 July 2027." : "Turned off.") + "</h1>" +
+          (kept ? badge("Kept", "ready") : badge("Turned off", "off")) + "</div>" +
+        '<p class="quiet">' + (kept ? "We'll ask you 14 and 3 days before." : "The regional sales dashboard can no longer read sales totals.") + "</p>" +
+        '<div class="solo solo--roomy">' + scaleSlot() + slot({ ...L.starter, id: "b4-line" }) +
+          '<p class="caption">' + lv("low") + " · " + B.access.toLowerCase() + "</p></div>" +
+        facts([["Owner", "Nadia Haddad"], ["Purpose", B.purpose], ["Ends", kept ? "2 July 2027" : "Turned off on 2 January 2027"]]) +
+        '<div class="actions block"><button type="button" class="link" id="b4-restart">Restart</button>' +
+          '<button type="button" class="link" id="b4-story-a">See the broad request (Story A)</button></div>' +
+        "</section></div>";
+    },
+    mount(root) {
+      animateTo(root.querySelector("#b4-line"), S.b.result === "keep" ? L.kept : L.bOff);
+      root.querySelector("#b4-restart").addEventListener("click", () => startStory("B"));
+      root.querySelector("#b4-story-a").addEventListener("click", () => startStory("A"));
+    }
+  }
+};
+
+/* ---------- Screen parts ---------- */
+function accessOpt(value, name, sub, line, caption) {
+  return '<label class="row opt"><span class="opt-label"><input type="radio" name="access" value="' + value + '">' +
+    '<span><span class="row-name">' + name + "</span>" + (sub ? '<span class="row-sub">' + sub + "</span>" : "") + "</span></span>" +
+    '<span class="row-line">' + slot(line) + '<span class="caption">' + lv(line.level) + " · " + caption + "</span></span></label>";
+}
+
+const offLine = line => ({
+  level: line.level, state: "off", length: line.length, endLabel: "23 December 2026",
+  text: WORD[line.level] + " access, turned off on 23 December 2026"
+});
+
+const A2_OUTCOME = {
+  starter: "You'll get a starter key in minutes. Nobody needs to approve it.",
+  less: "You'll get a starter key in minutes. Chloe Martin decides the rest within 4 working hours.",
+  admin: "You'll get a starter key in minutes. Chloe Martin decides the rest by 10:00 tomorrow, and security is told."
+};
+
+function updateA2(root) {
+  const st = S.a;
+  root.querySelector("#reason-field").hidden = st.access === "starter";
+  root.querySelector("#outcome").textContent = A2_OUTCOME[st.access];
+  const area = root.querySelector("#send-area");
+  if (st.tool !== A.tool) {
+    area.innerHTML = protoNote("This story follows the code repository", "Choose the code repository");
+    area.querySelector("#fix").addEventListener("click", () => {
+      const t = root.querySelector("#f-tool");
+      t.value = A.tool; t.dispatchEvent(new Event("change")); t.focus();
+    });
+  } else if (st.access !== "admin") {
+    area.innerHTML = protoNote("This story follows the admin rights request", "Choose admin rights");
+    area.querySelector("#fix").addEventListener("click", () => {
+      const r = root.querySelector('input[name="access"][value="admin"]');
+      r.checked = true; r.dispatchEvent(new Event("change")); r.focus();
+    });
+  } else {
+    area.innerHTML = '<button type="button" class="btn btn-main" id="send">Send request</button>';
+    area.querySelector("#send").addEventListener("click", () => {
+      if (!usesOk(root, st)) return;
+      if (!st.reason.trim()) {
+        const r = root.querySelector("#f-reason");
+        root.querySelector("#err-reason").hidden = false;
+        r.setAttribute("aria-invalid", "true");
+        r.focus();
+        return;
+      }
+      // A new request starts a new decision.
+      Object.assign(st, { decision: "less", notes: { less: A.note, asked: "", decline: "" }, decided: false, keyOff: false });
+      go("A3");
+    });
+  }
+}
+
+function updateB1(root) {
+  const st = S.b, area = root.querySelector("#send-area");
+  if (st.tool !== B.tool) {
+    area.innerHTML = protoNote("This story follows the CRM", "Choose the CRM");
+    area.querySelector("#fix").addEventListener("click", () => {
+      const t = root.querySelector("#f-tool");
+      t.value = B.tool; t.dispatchEvent(new Event("change")); t.focus();
+    });
+  } else if (st.similar === "same") {
+    area.innerHTML = protoNote("This story follows a different job", "Choose a different job");
+    area.querySelector("#fix").addEventListener("click", () => {
+      const r = root.querySelector('input[name="similar"][value="different"]');
+      r.checked = true; r.dispatchEvent(new Event("change")); r.focus();
+    });
+  } else {
+    area.innerHTML = '<button type="button" class="btn btn-main" id="send">Get starter key</button>';
+    area.querySelector("#send").addEventListener("click", () => {
+      if (!usesOk(root, st)) return;
+      st.result = null;
+      go("B2");
+    });
+  }
+}
+
+const DECISIONS = {
+  less:    { name: "Approve with less", desc: "Write to the mobile app repository", button: "Approve with less", done: "Approved with less" },
+  asked:   { name: "Approve as asked",  desc: "Admin rights on every repository",   button: "Approve admin rights", done: "Approved as asked" },
+  decline: { name: "Decline",           desc: "Sam keeps the starter key until it ends", button: "Decline request", done: "Declined" }
+};
+
+function decisionHTML() {
+  const st = S.a;
+  if (st.decided) {
+    return '<h2 id="dec-title">Your decision</h2>' +
+      '<p class="done" id="done" tabindex="-1">' + DECISIONS[st.decision].done + " at " + A.decided + ". Sam has been told.</p>";
+  }
+  return '<fieldset class="decision"><legend class="sr-only">Your decision</legend>' +
+    '<h2 id="dec-title" aria-hidden="true">Your decision</h2>' +
+    Object.entries(DECISIONS).map(([k, d]) =>
+      '<label class="choice"><input type="radio" name="decision" value="' + k + '">' +
+      '<span><span class="choice-name">' + d.name + (k === "less" ? ' <span class="tag">Suggested</span>' : "") + "</span>" +
+      '<span class="choice-desc">' + d.desc + "</span></span></label>").join("") +
+    "</fieldset>" +
+    '<div class="field"><label for="f-note" id="note-label">Note to Sam</label>' +
+      '<textarea id="f-note" class="input" aria-describedby="err-note"></textarea>' +
+      '<p class="err" id="err-note" hidden>Tell Sam why, so the next request can be right.</p></div>' +
+    '<p class="warn" id="warn" hidden>This key can change or delete every repository. It ends after 30 days and needs a fresh decision.</p>' +
+    '<div class="send"><button type="button" class="btn btn-main" id="decide"></button></div>';
+}
+
+function showDecision(root, dec) {
+  root.querySelector('[data-show="asked"]').classList.toggle("is-faded", dec !== "asked");
+  root.querySelector('[data-show="less"]').classList.toggle("is-faded", dec !== "less");
+  root.querySelector('[data-show="starter"]').hidden = dec !== "decline";
+}
+
+function mountDecision(root) {
+  const st = S.a;
+  showDecision(root, st.decision);
+  if (st.decided) return;
+  const note = root.querySelector("#f-note"), err = root.querySelector("#err-note");
+  const sync = () => {
+    const d = st.decision;
+    note.value = st.notes[d];
+    root.querySelector("#note-label").textContent = d === "decline" ? "Reason, and what to try instead" : "Note to Sam";
+    d === "decline" ? note.setAttribute("required", "") : note.removeAttribute("required");
+    root.querySelector("#warn").hidden = d !== "asked";
+    root.querySelector("#decide").textContent = DECISIONS[d].button;
+    err.hidden = true; note.removeAttribute("aria-invalid");
+    showDecision(root, d);
+  };
+  root.querySelectorAll('input[name="decision"]').forEach(r => {
+    r.checked = r.value === st.decision;
+    r.addEventListener("change", () => { st.decision = r.value; sync(); });
+  });
+  note.addEventListener("input", () => {
+    st.notes[st.decision] = note.value;
+    if (note.value.trim()) { err.hidden = true; note.removeAttribute("aria-invalid"); }
+  });
+  root.querySelector("#decide").addEventListener("click", () => {
+    if (st.decision === "decline" && !st.notes.decline.trim()) {
+      err.hidden = false; note.setAttribute("aria-invalid", "true"); note.focus();
+      return;
+    }
+    st.decided = true;
+    root.querySelector("#decision-area").innerHTML = decisionHTML();
+    renderBars();
+    root.querySelector("#done").focus();
+  });
+  sync();
+}
+
+/* ---------- Prototype bar, top bar and navigation ---------- */
+function nextStep() {
+  if (S.screen === "A3") return { label: "Continue as Chloe", to: "A4" };
+  if (S.screen === "A5" && S.a.decided) return { label: "Continue as Sam", to: "A6" };
+  if (S.screen === "B2") return { label: "Jump to day 10", to: "B3" };
+  return null;
+}
+
+function renderBars() {
+  const person = DATA.people[SCREENS[S.screen].person];
+  const next = nextStep();
+  const bar = document.getElementById("proto");
+  bar.innerHTML =
+    '<span class="proto-tag">Prototype</span>' +
+    '<span class="proto-group"><span>Story:</span>' +
+      '<button type="button" class="pbtn" data-story="A" aria-pressed="' + (S.story === "A") + '">Broad request</button>' +
+      '<button type="button" class="pbtn" data-story="B" aria-pressed="' + (S.story === "B") + '">Routine request</button></span>' +
+    '<span class="proto-group"><span>Viewing as:</span>' +
+      (S.story === "A"
+        ? ["sam", "chloe"].map(p => {
+            const on = SCREENS[S.screen].person === p;
+            return '<button type="button" class="pbtn" data-person="' + p + '" aria-pressed="' + on + '"' + (on ? " disabled" : "") + ">" +
+              DATA.people[p].name + "</button>";
+          }).join("")
+        : "<b>" + person.name + "</b>") + "</span>" +
+    (next ? '<span class="proto-group"><button type="button" class="pbtn pbtn--next" id="p-next">' + next.label + "</button></span>" : "") +
+    '<span class="proto-group"><button type="button" class="pbtn" id="p-restart">Restart</button></span>';
+  bar.querySelectorAll("[data-story]").forEach(b => b.addEventListener("click", () => startStory(b.dataset.story)));
+  bar.querySelector("#p-restart").addEventListener("click", () => startStory(S.story));
+  // Chloe opens her message, or her decision once made. Sam sees the request sent, or Chloe's answer.
+  bar.querySelectorAll("[data-person]").forEach(b => b.addEventListener("click", () =>
+    go(b.dataset.person === "chloe" ? (S.a.decided ? "A5" : "A4") : (S.a.decided ? "A6" : "A3"))));
+  if (next) bar.querySelector("#p-next").addEventListener("click", () => go(next.to));
+  document.getElementById("who").innerHTML = "<b>" + person.name + "</b> <span>· " + person.role + "</span>";
+}
+
+function render(focus = true) {
+  const sc = SCREENS[S.screen];
+  const main = document.getElementById("main");
+  slots = []; noteShown = false;
+  main.innerHTML = sc.html();
+  fillSlots(main, sc.person);
+  main.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+  if (sc.mount) sc.mount(main);
+  renderBars();
+  main.classList.remove("enter"); void main.offsetWidth; main.classList.add("enter");
+  if (focus) {
+    window.scrollTo(0, 0);
+    const h = main.querySelector("h1");
+    if (h) h.focus({ preventScroll: true });
+  }
+}
+
+function go(screen) { S.screen = screen; render(); }
+
+function startStory(story) {
+  S.story = story;
+  if (story === "A") { S.a = freshA(); S.screen = "A1"; } else { S.b = freshB(); S.screen = "B1"; }
+  S.noteAt = {};
+  render();
+}
+
+render(false);
+// Blanks are sized from the font, so size them again once IBM Plex has loaded.
+document.fonts.ready.then(() => document.querySelectorAll(".blank").forEach(sizeBlank));
+</script>
+</body>
+</html>

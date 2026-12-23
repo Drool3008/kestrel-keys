@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel Keys: look reference</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* 1. Tokens */
+:root{
+  --ink:#141B2E; --ink-2:#222C46; --ink-line:#36425F; --ink-quiet:#AEB9D0;
+  --guide:#FFD23F; --guide-soft:#FFF4C7;
+  --ground:#E6EBF4; --card:#FFFFFF; --inset:#F3F6FB;
+  --text:#141B2E; --quiet:#525E78; --line:#CFD7E6; --input:#76829C;
+  --low:#1263A6; --low-bg:#DDEDFB; --medium:#944100; --medium-bg:#FFE6CF; --high:#B0241B; --high-bg:#FDE1DE; --off:#5C667C; --off-bg:#E7EAF0;
+  --title:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --lift:0 1px 2px rgba(20,27,46,.06),0 8px 24px rgba(20,27,46,.08);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font:400 15px/1.5 var(--body)}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+h1{font:700 30px/1.15 var(--title);letter-spacing:-.01em;text-wrap:balance}
+h2{font:700 19px/1.3 var(--title)}
+small,.small{font-size:13px}
+.quiet{color:var(--quiet)}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--low);outline-offset:3px}
+[hidden]{display:none!important}
+
+/* 2. Frame: guide on the left, product on the right */
+.frame{display:grid;grid-template-columns:296px minmax(0,1fr);min-height:100vh}
+.guide{background:var(--ink);color:#fff;padding:24px 20px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow:auto}
+.guide :focus-visible{outline-color:var(--guide)}
+.guide-tag{font-weight:600;font-size:13px;color:var(--guide)}
+.guide h2{font-size:21px;margin-top:2px}
+.playing{display:flex;gap:12px;align-items:center}
+.playing small{color:var(--ink-quiet);display:block}
+.next{background:var(--guide);color:var(--ink);border-radius:12px;padding:16px}
+.next b{display:block;font:700 18px/1.3 var(--title);margin:2px 0 6px}
+.next button{margin-top:12px;width:100%;min-height:42px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-weight:600}
+.steps li{display:flex;gap:12px;padding:5px 0;color:var(--ink-quiet);position:relative}
+.steps i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--ink-line);background:var(--ink);font:600 13px/18px var(--body);text-align:center;z-index:1}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:10px;top:26px;bottom:-6px;width:2px;background:var(--ink-line)}
+.steps .done i{background:var(--ink-line);color:#fff}
+.steps .now{color:#fff;font-weight:600}
+.steps .now i{background:var(--guide);border-color:var(--guide);color:var(--ink)}
+.guide-foot{margin-top:auto;border-top:1px solid var(--ink-line);padding-top:14px;display:grid;gap:10px}
+.guide-foot button{background:none;border:1px solid #6B7898;border-radius:8px;color:#fff;min-height:38px;padding:0 12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 3. Yellow always means the prototype is talking, never the product */
+.click-next{position:relative;box-shadow:0 0 0 4px var(--guide),0 0 0 6px var(--ink);animation:pulse 1.8s ease-in-out infinite}
+.cue{display:inline-flex;align-items:center;background:var(--guide);color:var(--ink);font-weight:600;font-size:13px;border-radius:6px;padding:4px 10px;margin-left:18px}
+.skip{display:flex;gap:20px;align-items:center;justify-content:space-between;background:var(--guide-soft);border:2px dashed var(--ink);border-radius:12px;padding:16px 20px;margin-top:20px}
+@keyframes pulse{50%{box-shadow:0 0 0 7px var(--guide),0 0 0 9px var(--ink)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 4. Product frame */
+.top{height:64px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px/1 var(--title)}
+.brand svg{width:34px;height:34px}
+.person{display:flex;align-items:center;gap:10px;line-height:1.3}
+.face{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-weight:600;font-size:14px;color:#fff}
+.sam{background:#5A3E9B}.chloe{background:#0F5E73}.nadia{background:#9A2F62}.app{background:var(--ink)}
+.page{max-width:1120px;margin:0 auto;padding:28px 32px 48px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--lift);padding:24px 28px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:20px;align-items:start}
+.btn{min-height:46px;padding:0 22px;border-radius:10px;border:0;background:var(--ink);color:#fff;font-weight:600;font-size:16px}
+.btn:hover{background:var(--ink-2)}
+.tool{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--ink);color:#fff}
+.tool svg{width:24px;height:24px}
+.word{display:inline-block;font-weight:600;font-size:13px;border-radius:6px;padding:2px 8px}
+.low{color:var(--low);--c:var(--low);--b:var(--low-bg)}.medium{color:var(--medium);--c:var(--medium);--b:var(--medium-bg)}.high{color:var(--high);--c:var(--high);--b:var(--high-bg)}.off{color:var(--off);--c:var(--off);--b:var(--off-bg)}
+.word{background:var(--b)}
+.wait{color:var(--text);background:#fff;box-shadow:inset 0 0 0 1.5px var(--text)}
+
+/* 5. The key line, now drawn as a key. Bow = owner, shaft length = life, shaft thickness = power */
+.scale,.key{display:grid;grid-template-columns:40px minmax(0,1fr) 128px}
+.scale .marks,.key .track{position:relative;grid-column:2}
+.scale .marks{height:20px;color:var(--quiet);font-size:13px}
+.marks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.key{height:52px;align-items:center}
+.bow{width:40px;height:40px;border-radius:50%;border:5px solid var(--c);background:var(--card);color:var(--c);display:grid;place-items:center;font-weight:600;font-size:13px;z-index:1}
+.track{height:52px}
+.track u{position:absolute;top:6px;bottom:6px;width:0;border-left:1px dashed #B4BFD3}
+.shaft{position:absolute;left:-3px;top:50%;transform:translateY(-50%);height:var(--t);width:calc(var(--len) + 3px);background:var(--c);border-radius:0 3px 3px 0;transition:width .4s,height .4s}
+.shaft::before,.shaft::after{content:"";position:absolute;top:calc(100% - 1px);width:7px;height:9px;background:var(--c);border-radius:0 0 2px 2px}
+.shaft::before{right:0}.shaft::after{right:12px;height:6px}
+.low{--t:5px}.medium{--t:13px}.high{--t:26px}.off{--t:5px}
+.date{position:absolute;left:calc(var(--len) + 12px);top:50%;transform:translateY(-50%);white-space:nowrap;font-weight:600;font-size:14px;color:var(--c);background:var(--b);border-radius:6px;padding:2px 8px;z-index:1}
+
+.key.waiting .shaft{background:var(--card);border:2px dashed var(--c);border-left:0}
+.key.waiting .shaft::before,.key.waiting .shaft::after{display:none}
+.key.waiting .bow{border-style:dashed;border-width:3px}
+.key.faded .shaft,.key.faded .bow{opacity:.35}
+
+/* 6. Shared blocks */
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 20px}
+.facts dt{color:var(--quiet)}.facts dd{font-weight:500}
+.time li{position:relative;padding:0 0 18px 28px}
+.time li:last-child{padding-bottom:0}
+.time li::before{content:"";position:absolute;left:3px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--input)}
+.time li.done::before,.time li.now::before{background:var(--low);border-color:var(--low)}
+.time li:not(:last-child)::after{content:"";position:absolute;left:8px;top:21px;bottom:-3px;width:2px;background:var(--line)}
+.time b{display:block}
+.note{background:var(--inset);border-radius:10px;padding:12px 16px}
+.stack{display:grid;gap:16px}
+
+/* 7. Request */
+.sentence{font:600 28px/1.55 var(--title);letter-spacing:-.01em}
+.blank{border:0;border-bottom:3px solid var(--ink);border-radius:6px 6px 0 0;background:var(--low-bg);padding:0 10px;font:inherit}
+.blank svg{width:14px;height:14px;margin-left:6px}
+.opt{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer}
+.opt+.opt{margin-top:8px}
+.opt.on{border:2.5px solid var(--c);background:color-mix(in srgb,var(--b) 35%,#fff);padding:9px 15px}
+.opt .t{color:var(--text);display:grid;grid-template-columns:20px 1fr;gap:10px}
+.opt input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--ink)}
+.opt .t b{display:block;line-height:1.35}
+.field{width:100%;min-height:44px;border:1.5px solid var(--input);border-radius:8px;padding:0 12px;background:#fff;margin-top:6px}
+.go{display:flex;align-items:center;margin-top:20px}
+
+/* 8. Chat */
+.chat{display:grid;grid-template-columns:220px minmax(0,1fr);background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--lift);min-height:600px}
+.rooms{background:var(--ink-2);color:var(--ink-quiet);padding:20px 12px}
+.rooms strong{display:block;color:#fff;font:700 18px/1 var(--title);padding:0 10px 16px}
+.rooms small{display:block;padding:14px 10px 4px}
+.rooms span{display:block;padding:6px 10px;border-radius:8px}
+.rooms .on{background:#fff;color:var(--ink);font-weight:600}
+.talk{display:flex;flex-direction:column}
+.talk header{padding:16px 24px;border-bottom:1px solid var(--line);font-weight:600}
+.day{align-self:center;color:var(--quiet);font-size:13px;margin:16px 0 0}
+.msg{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;padding:14px 24px}
+.msg time{color:var(--quiet);font-size:13px;margin-left:8px}
+.tag{font-size:13px;font-weight:600;background:var(--off-bg);color:var(--off);border-radius:4px;padding:1px 6px;margin-left:4px}
+.panel{border:1px solid var(--line);border-left:5px solid var(--ink);border-radius:10px;padding:18px 20px;margin-top:8px;max-width:560px}
+
+/* 9. Start */
+.start{max-width:1080px;margin:0 auto;padding:48px 32px}
+.start h1{font-size:46px;max-width:17ch}
+.start .lead{font-size:18px;max-width:60ch;margin:14px 0 28px}
+.stories{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.story{display:flex;flex-direction:column;gap:14px}
+.story .btn{align-self:flex-start;margin-top:auto}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:28px;padding-top:24px;border-top:1px solid #B9C4D8}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--guide);border:2px solid var(--ink);vertical-align:-2px;margin-right:6px}
+
+/* 10. Decision */
+.cmp{border:1.5px solid var(--line);border-radius:14px;padding:14px 18px}
+.cmp+.cmp{margin-top:12px}
+.cmp.on{border:2.5px solid var(--c);background:color-mix(in srgb,var(--b) 35%,#fff)}
+.cmp .head{display:flex;justify-content:space-between;gap:12px;color:var(--text)}
+.cmp .leak{color:var(--text)}
+.choice{display:grid;grid-template-columns:20px 1fr;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.choice.on{border:2.5px solid var(--ink);padding:9px 11px;background:var(--inset)}
+.choice input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--ink)}
+.choice b,.choice small{display:block}
+
+/* 11. Tips: info dots and pointer boxes */
+[data-t]{scroll-margin:24px}
+.has-tip{position:relative}
+.i{position:absolute;right:-10px;top:-10px;z-index:3;display:grid;place-items:center;width:24px;height:24px;padding:0;border-radius:50%;border:2px solid var(--ink);background:var(--guide);color:var(--ink);font:700 14px/1 var(--title)}
+button.i::after{content:"";position:absolute;inset:-8px}
+.pointed{outline:4px solid var(--guide);outline-offset:4px;border-radius:12px}
+.tip{position:absolute;z-index:8;width:330px;background:var(--guide);color:var(--ink);border:2px solid var(--ink);border-radius:12px;padding:14px 16px;box-shadow:0 12px 32px rgba(20,27,46,.28)}
+.tip::before{content:"";position:absolute;width:16px;height:16px;background:var(--guide);border:2px solid var(--ink);border-right:0;border-bottom:0;left:var(--ax,28px)}
+.tip.below::before{top:-10px;transform:rotate(45deg)}
+.tip.above::before{bottom:-10px;transform:rotate(225deg)}
+.tip.right::before{left:-10px;top:var(--ay);transform:rotate(-45deg)}
+.tip.left::before{left:auto;right:-10px;top:var(--ay);transform:rotate(135deg)}
+.no-tips .cue{display:none}
+.tip h3{font:700 17px/1.3 var(--title);margin:2px 0 6px}
+.tip .fix{background:#fff;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:14px}
+.tip .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.tip button{min-height:38px;border-radius:8px;padding:0 14px;font-weight:600;border:2px solid var(--ink);background:none}
+.tip .main{background:var(--ink);color:#fff}
+
+@media (max-width:900px){
+  [data-t]{scroll-margin-top:150px}
+  .tip{position:fixed;left:10px!important;right:10px;top:auto!important;bottom:10px;width:auto}.tip::before{display:none}
+  .tip.up{top:140px!important;bottom:auto}
+  .i{right:-6px}
+  .frame{display:block}
+  .guide{position:sticky;height:auto;z-index:5;padding:10px 14px;gap:0}
+  .guide>*:not(.next){display:none}
+  .next{padding:10px 14px}.next p{display:none}.next b{font-size:16px;margin:0}
+  .page,.start{padding:20px 14px}.top{padding:0 14px}.person small{display:none}
+  .two,.stories,.how,.chat{grid-template-columns:minmax(0,1fr)}
+  .cmp .head{align-items:start}
+  .rooms{display:none}.msg{padding:14px}
+  .card{padding:18px 16px}.sentence{font-size:21px}.start h1{font-size:32px}
+  .opt{grid-template-columns:minmax(0,1fr);gap:4px}
+  .scale,.key{grid-template-columns:40px minmax(0,1fr) 16px}
+  .key{height:78px}.key .track{height:78px}.key .date{top:auto;bottom:-2px;left:0;transform:none}.track u{top:14px;bottom:26px}
+  .opt .scale-in,.scale{font-size:13px}
+  .skip,.go{flex-direction:column;align-items:stretch;gap:14px}.cue{margin:0;justify-content:center}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const icon={
+ key:'<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#141B2E"/><circle cx="11" cy="17" r="5" fill="none" stroke="#fff" stroke-width="3"/><path d="M16 17h13M28 17v5M23 17v4" stroke="#fff" stroke-width="3" fill="none"/></svg>',
+ code:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13.5 5l-3 14"/></svg>',
+ crm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+ down:'<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg>'};
+const len={d0:'0%',d14:'33.3%',d30:'66.7%',m6:'100%'};
+const scale=()=>`<div class="scale" aria-hidden="true"><div class="marks"><span style="left:0">Today</span><span style="left:33.3%">14 days</span><span style="left:66.7%">30 days</span><span style="left:100%">6 months</span></div></div>`;
+const key=(lv,who,end,date,state='',label='')=>`<div class="key ${lv} ${state}" role="img" aria-label="${label||lv+' access until '+date}"><div class="bow">${who}</div><div class="track" style="--len:${len[end]}"><u style="left:33.3%"></u><u style="left:66.7%"></u><u style="left:100%"></u><div class="shaft"></div><div class="date">${date}</div></div></div>`;
+const face=(c,i)=>`<span class="face ${c}" aria-hidden="true">${i}</span>`;
+const P={sam:['sam','SW','Sam Whitaker','Platform engineer'],chloe:['chloe','CM','Chloe Martin','Tool admin, code repository'],nadia:['nadia','NH','Nadia Haddad','Sales analyst']};
+const A=['Sam needs a key','Ask for a key','See what Sam has now','Chloe gets the request','Chloe decides','Sam gets the answer','Look at the key'];
+const B=['Ask for a key','Get it in minutes','Day 10: still need it?','See the result'];
+const guide=(o)=>{const p=P[o.who];return `<aside class="guide" aria-label="Prototype guide">
+ <div><div class="guide-tag">Prototype guide</div><h2>${o.title}</h2></div>
+ <div class="playing">${face(p[0],p[1])}<div><small>You are playing</small><strong>${p[2]}</strong><small>${p[3]}</small></div></div>
+ <div class="next"><small>Do this next</small><b>${o.next}</b><p class="small">${o.why}</p>${o.btn?`<button>${o.btn}</button>`:''}</div>
+ <ol class="steps">${o.steps.map((s,i)=>`<li class="${i<o.n-1?'done':i==o.n-1?'now':''}"><i>${i+1}</i>${s}</li>`).join('')}</ol>
+ <div class="guide-foot"><button class="tips-toggle" aria-pressed="${tipsOn}">${tipsOn?"Hide tips":"Show tips"}</button><small>Endings seen: ${o.seen} of 5</small><div class="pair"><button>Restart</button><button>All stories</button></div></div></aside>`};
+const topbar=(w)=>{const p=P[w];return `<header class="top"><div class="brand">${icon.key}Kestrel Keys</div><div class="person">${face(p[0],p[1])}<div><strong>${p[2]}</strong><br><small class="quiet">${p[3]}</small></div></div></header>`};
+const S={
+start:()=>`<main class="start"><div class="brand" style="margin-bottom:36px">${icon.key}Kestrel Keys <span class="tag">Clickable prototype, mock data</span></div>
+ <h1>Start with a small key. Earn the rest.</h1>
+ <p class="lead">Kestrel has about 600 API keys, and for most of them nobody knows the purpose or the owner. This prototype shows a new way to ask for a key, approve it and turn it off.</p>
+ <div class="stories">
+ <section class="card story"><div class="person">${face('sam','SW')}${face('chloe','CM')}<div><strong>Story 1. Sam asks for too much</strong><br><small class="quiet">7 steps, about 2 minutes</small></div></div>
+ <h2>An engineer wants admin rights on every repository. What should the admin do?</h2>
+ <div>${scale()}${key('high','SW','d30','22 January 2027')}</div>
+ <p class="quiet">Look for: Sam can start work before anyone approves, and Chloe can approve with less.</p><button class="btn click-next">Start with Sam</button></section>
+ <section class="card story"><div class="person">${face('nadia','NH')}<div><strong>Story 2. Nadia earns a longer key</strong><br><small class="quiet">4 steps, about 1 minute</small></div></div>
+ <h2>An analyst gets a small key in minutes. Ten days later, does it get to stay?</h2>
+ <div>${scale()}${key('low','NH','d14','6 January 2027')}</div>
+ <p class="quiet">Look for: nobody approves it, and it ends by itself unless Nadia keeps it.</p><button class="btn">Start with Nadia</button></section></div>
+ <div class="how"><div><strong><span class="swatch"></span>Follow the yellow</strong><p class="quiet">Yellow boxes point at what to press and say which problem each part fixes. Press any <span class="i" style="position:static;display:inline-grid;vertical-align:middle">i</span> to read more.</p></div>
+ <div><strong>Read the key</strong><p class="quiet">Longer means it lasts longer. Thicker means it can do more. The initials show who owns it.</p></div>
+ <div><strong>Try every ending</strong><p class="quiet">There are 5: three answers from Chloe and two from Nadia. The guide counts them.</p></div></div></main>`,
+a1:()=>`<div class="frame">${guide({title:'Sam asks for too much',who:'sam',n:1,steps:A,seen:0,next:'Press “Request a key”',why:'Sam needs a key for a script that publishes the mobile app. It starts in chat, where people already work.'})}
+ <div>${topbar('sam')}<main class="page"><div class="chat"><nav class="rooms" aria-label="Chat list, for display only"><strong>Kestrel</strong><small>Channels</small><span># deploys</span><span># platform</span><small>Apps</small><span class="on">Kestrel Keys</span></nav>
+ <div class="talk"><header>Kestrel Keys</header><div class="day">Wednesday 23 December 2026</div>
+ <div class="msg">${face('sam','SW')}<div><strong>Sam Whitaker</strong><time>09:57</time><p>I need a key for the mobile app release script.</p></div></div>
+ <div class="msg"><span class="face app" aria-hidden="true">KK</span><div><strong>Kestrel Keys</strong><span class="tag">App</span><time>09:58</time>
+ <div class="panel stack"><h2>Tell me about the job and I'll sort out the key</h2>${key('low','SW','d14','6 January 2027')}<p>Answer three questions. A small starter key is ready in minutes, with no approval. If the job needs more, one person decides.</p>
+ <div style="display:flex;align-items:center"><button class="btn click-next" data-t="start">Request a key</button><span class="cue">Press this next</span></div></div></div></div></div></div></main></div></div>`,
+a2:()=>`<div class="frame">${guide({title:'Sam asks for too much',who:'sam',n:2,steps:A,seen:0,next:'Press “Send request”',why:'It is filled in for you. Compare the three keys first: more power means a shorter life. You can change any blank.',btn:'Show me the button'})}
+ <div>${topbar('sam')}<main class="page"><div class="two"><section class="card">
+ <p class="sentence" data-t="ask">I need a key for <button class="blank">the mobile app release script</button> to <button class="blank">publish releases${icon.down}</button> in <button class="blank">the code repository${icon.down}</button>.</p>
+ <div style="display:flex;justify-content:space-between;align-items:end;margin:22px 0 10px"><h2>How much access?</h2></div>
+ <div data-t="access"><div class="opt" style="border-color:transparent;padding-block:0;margin:0"><span class="small quiet">Not to scale</span>${scale()}</div>
+ <label class="opt low"><span class="t"><input type="radio" name="x"><span><b>Starter</b><small class="quiet">Test repository only</small><br><span class="word low">Low</span></span></span>${key('low','SW','d14','6 Jan 2027')}</label>
+ <label class="opt medium" style="margin-top:8px"><span class="t"><input type="radio" name="x"><span><b>Write to one repository</b><small class="quiet">Usually enough for this job</small><br><span class="word medium">Medium</span></span></span>${key('medium','SW','m6','23 Jun 2027')}</label>
+ <label class="opt high on"><span class="t"><input type="radio" name="x" checked><span><b>Admin rights</b><small class="quiet">Every repository</small><br><span class="word high">High</span></span></span>${key('high','SW','d30','22 Jan 2027')}</label>
+ </div><label style="display:block;margin-top:18px"><strong>Why isn't the starter key enough?</strong><input class="field" value="The script failed once with a permission error"></label>
+ <div class="go"><button class="btn click-next" data-t="send">Send request</button><span class="cue">Press this next</span></div></section>
+ <aside class="stack"><section class="card" data-t="when"><h2 style="margin-bottom:14px">When you send this</h2><ol class="time"><li class="now"><b>In about 5 minutes</b>Your starter key is ready. Nobody needs to approve it.</li><li><b>By 10:00 tomorrow</b>Chloe Martin decides on admin rights. Security is told.</li><li><b>22 January 2027</b>Admin rights would end, unless Chloe decides again.</li></ol></section>
+ <section class="card"><h2 style="margin-bottom:10px">Filled in for you</h2><dl class="facts"><dt>Owner</dt><dd>Sam Whitaker</dd><dt>Manager</dt><dd>Arjun Mehta</dd></dl></section>
+ <section class="card"><h2 style="margin-bottom:6px">A similar key exists</h2><p class="small">K-007 publishes each release from the release pipeline. It has no current owner, so there is nobody to ask about sharing it. You can carry on.</p></section></aside></div></main></div></div>`,
+a3:()=>`<div class="frame">${guide({title:'Sam asks for too much',who:'sam',n:3,steps:A,seen:0,next:'Switch to Chloe',why:'Sam already has a small key and can start. The dashed key is still waiting for Chloe Martin.',btn:'Continue as Chloe'})}
+ <div>${topbar('sam')}<main class="page"><div class="two"><section class="card"><div style="display:flex;gap:16px;align-items:center;margin-bottom:22px"><span class="tool">${icon.code}</span><div><h1 style="font-size:27px">Your starter key is ready. Wider access is with Chloe.</h1><p class="quiet">Request R-2 · Sent today at 10:00</p></div></div>
+ <div class="note" data-t="both" style="padding:20px 20px 16px">${scale()}${key('low','SW','d14','6 January 2027')}<p style="margin:2px 0 18px"><strong>Starter key.</strong> <span class="word low">Low</span> <span class="word wait">Ready</span> Test repository only. Delivered securely.</p>
+ ${key('high','SW','d30','Waiting','waiting','High access, waiting for a decision')}<p style="margin-top:2px"><strong>Admin rights.</strong> <span class="word high">High</span> Every repository. Chloe Martin decides by 10:00 tomorrow, 24 December.</p></div>
+ <dl class="facts" style="margin-top:20px"><dt>Owner</dt><dd>Sam Whitaker</dd><dt>Purpose</dt><dd>Publishes the mobile app release</dd><dt>Ends</dt><dd>6 January 2027, unless kept</dd></dl></section>
+ <section class="card" data-t="track"><h2 style="margin-bottom:14px">Your request</h2><ol class="time"><li class="done"><b>Today, 10:00</b>You sent the request. Security was told.</li><li class="done"><b>Starter key ready</b>You can start on the test repository.</li><li><b>By 10:00 tomorrow</b>Chloe Martin decides on admin rights. You'll get the answer in Slack.</li></ol></section></div>
+ <div class="skip"><div><strong>Prototype: Sam's part is done for now</strong><p>Switch to Chloe Martin, who has just received this request.</p></div><div style="display:flex;align-items:center"><button class="btn click-next" data-t="skip">Continue as Chloe</button></div></div></main></div></div>`,
+a5:()=>`<div class="frame">${guide({title:'Sam asks for too much',who:'chloe',n:5,steps:A,seen:0,next:'Choose an answer, then press the button',why:'All three answers work. “Approve with less” is picked for you. Restart later to try the others.',btn:'Show me the button'})}
+ <div>${topbar('chloe')}<main class="page"><div style="display:flex;gap:16px;align-items:center;margin-bottom:20px"><span class="tool">${icon.code}</span><div><h1 style="font-size:27px">Sam Whitaker is requesting admin rights on every repository</h1><p class="quiet">R-2 · Sent today at 10:00 · <span class="word wait">Waiting for you</span> · Decide by 10:00, 24 December</p></div></div>
+ <div class="two"><div class="stack"><section class="card" data-t="compare"><div style="margin:0 20px 6px">${scale()}</div>
+ <div class="cmp high"><div class="head"><strong>What Sam asked for: admin rights, every repository</strong><span class="word high">High</span></div>${key('high','SW','d30','22 Jan 2027')}<p class="leak"><strong>If it leaked:</strong> every repository could be changed or deleted</p></div>
+ <div class="cmp medium on"><div class="head"><strong>What this job usually needs: write, mobile app repository</strong><span class="word medium">Medium</span></div>${key('medium','SW','m6','23 Jun 2027')}<p class="leak"><strong>If it leaked:</strong> one repository could be changed</p></div></section>
+ <section class="card" data-t="know"><h2 style="margin-bottom:12px">What you should know</h2><dl class="facts"><dt>Reason</dt><dd>“The script failed once with a permission error”</dd><dt>Used by</dt><dd>Release script for the mobile app</dd><dt>Right now</dt><dd>Sam has a starter key for the test repository</dd><dt>Similar key</dt><dd>K-007 publishes each release. It has admin rights and no owner.</dd><dt>Security</dt><dd>Told at 10:00. They can pause this key, but they are not a second approver.</dd></dl></section></div>
+ <section class="card stack" data-t="decide" style="position:sticky;top:20px"><h2>Your decision</h2>
+ <label class="choice on"><input type="radio" name="d" checked><span><b>Approve with less</b><small class="quiet">Write to the mobile app repository. Suggested.</small></span></label>
+ <label class="choice"><input type="radio" name="d"><span><b>Approve as asked</b><small class="quiet">Admin rights on every repository</small></span></label>
+ <label class="choice"><input type="radio" name="d"><span><b>Decline</b><small class="quiet">Sam keeps the starter key until it ends</small></span></label>
+ <label><strong>Note to Sam</strong><textarea class="field" rows="3" style="font:inherit;padding:10px 12px;resize:vertical">This covers the release. The script doesn't need admin rights.</textarea></label>
+ <button class="btn click-next" style="margin:4px 4px 0">Approve with less</button><div style="text-align:center"><span class="cue" style="margin:0">Press this next</span></div></section></div></main></div></div>`,
+b2:()=>`<div class="frame">${guide({title:'Nadia earns a longer key',who:'nadia',n:2,steps:B,seen:1,next:'Skip ahead to 2 January',why:'Nadia uses the key for 10 days. Then the system asks if it is still needed.',btn:'Skip to day 10'})}
+ <div>${topbar('nadia')}<main class="page"><div class="two"><section class="card"><div style="display:flex;gap:16px;align-items:center;margin-bottom:22px"><span class="tool">${icon.crm}</span><div><h1>Your starter key is ready</h1><p class="quiet">It took 3 minutes. Nobody had to approve it.</p></div></div>
+ <div class="note" data-t="small" style="padding:20px 20px 12px">${scale()}${key('low','NH','d14','6 January 2027')}</div>
+ <p style="margin:14px 0 20px"><span class="word low">Low</span> Read sales totals by region. Delivered securely.</p>
+ <dl class="facts"><dt>Owner</dt><dd>Nadia Haddad</dd><dt>Purpose</dt><dd>Feeds the regional sales dashboard</dd><dt>Ends</dt><dd>6 January 2027, unless kept</dd></dl></section>
+ <section class="card" data-t="life"><h2 style="margin-bottom:14px">This key's life</h2><ol class="time"><li class="done"><b>Today, 10:00</b>Nadia asked for a key</li><li class="done"><b>Today, 10:03</b>Starter key ready</li><li><b>2 January 2027</b>We ask if it is still needed</li><li><b>6 January 2027</b>It stops working, unless Nadia keeps it</li></ol></section></div>
+ <div class="skip"><div><strong>Prototype: nothing else happens until day 10</strong><p>Skip ahead to see the question Nadia gets on 2 January.</p></div><div style="display:flex;align-items:center"><button class="btn click-next" data-t="skip">Skip to day 10</button></div></div></main></div></div>`};
+let tipsOn=new URLSearchParams(location.search).get('tips')!=='off';
+const T={ // [target, feature name, what to do and what it does, problem it fixes]
+a1:[['start','Ask from chat','Press “Request a key”. It opens a short request, already filled in for this story.','The last IT process took 5 days, so people went around it. This starts where they already work.']],
+a2:[['ask','Three questions','These three blanks are the questions: what will use the key, what job it does, and in which tool. Press a blank to change it.','For most of the 600 keys, nobody knew the purpose. Here it is written down before the key exists.'],
+['access','More power, shorter life','Pick how much access the job needs. A thick key can do more, so it ends sooner. Leave “Admin rights” selected for this story.','Half the sample keys with a known purpose had more access than they needed.'],
+['when','You know who and when','This changes with your choice. It names the person who decides and the time they must answer by.','Slow, unclear waits push people to make a personal key in two minutes.'],
+['send','Now send it','Press “Send request”. The starter key comes first, and the rest goes to Chloe.','Sam is never fully blocked while waiting.']],
+a3:[['both','Start small','The solid key works now. The dashed one is only a request, and gives no access yet.','A safe key in minutes gives people no reason to go around the process.'],
+['track','One place to see progress','Nothing to press here. It shows what is done and what is still waiting.','Nobody has to chase IT for an answer.'],
+['skip','Change person','Press “Continue as Chloe” to see the same request from the other side.','One tool admin decides, not a chain of approvers.']],
+a5:[['compare','Asked for and needed, side by side','Compare the two keys. The top one is what Sam asked for. The lower one is what this job usually needs.','A published key took three days to understand. Here Chloe sees what a leak would expose before saying yes.'],
+['know','Everything needed to decide','Read this once. It answers the questions Chloe would otherwise have to ask Sam.','Admins get few interruptions, and security is told without becoming a second approver.'],
+['decide','Three answers, not two','Pick one, then press the button below it. “Approve with less” gives Sam a key that fits the job.','A plain yes or no leads to keys with too much access.']],
+b2:[['small','A small key, right away','Nothing to press. This key can only read totals, and cannot see customer records.','Low-risk requests need no approval, so three security people are not swamped.'],
+['life','It ends by itself','The key stops on 6 January unless Nadia says it is still needed.','8 of the 30 sample keys had not been used for more than 6 months, yet still worked.'],
+['skip','Jump forward in time','Press “Skip to day 10” to see the question Nadia gets.','This is where a key earns the rest of its life.']]};
+let open=-1;
+function tips(k){document.body.classList.toggle('no-tips',!tipsOn);document.querySelectorAll('.tip,button.i').forEach(e=>e.remove());document.querySelectorAll('.pointed').forEach(e=>e.classList.remove('pointed'));
+ const L=T[k];if(!L||!tipsOn)return;
+ L.forEach((t,n)=>{const el=document.querySelector(`[data-t="${t[0]}"]`);const b=document.createElement('button');b.className='i';b.textContent='i';b.setAttribute('aria-label','What is this? '+t[1]);b.onclick=e=>{e.preventDefault();open=n;tips(k)};
+  if(el.matches('button')){el.parentNode.classList.add('has-tip');b.style.cssText='position:relative;right:auto;top:auto;margin-left:14px';el.after(b)}else{el.style.position=el.style.position||'relative';el.append(b)}});
+ if(open<0)return;const t=L[open],el=document.querySelector(`[data-t="${t[0]}"]`),last=open==L.length-1;el.classList.add('pointed');
+ const d=document.createElement('div');d.className='tip';d.setAttribute('role','dialog');d.setAttribute('aria-label',t[1]);
+ d.innerHTML=`<small>Tip ${open+1} of ${L.length}</small><h3>${t[1]}</h3><p>${t[2]}</p><p class="fix"><strong>Problem it fixes:</strong> ${t[3]}</p><div class="row"><button data-off>Hide all tips</button><button class="main" data-n>${last?'Got it':'Next tip'}</button></div>`;
+ document.body.append(d);
+ el.scrollIntoView({block:innerWidth<=900?'start':'nearest'}); // on a phone the tip is at the bottom, so the target goes to the top
+ const q=el.getBoundingClientRect(),W=d.offsetWidth,H=d.offsetHeight,G=22,edge=document.querySelector('.guide')?.getBoundingClientRect().right??0;
+ // Beside the target first, so the box never covers what it explains. Above or below only if neither side fits.
+ const anchor=q.top+Math.min(q.height/2,40),clampY=y=>Math.max(12,Math.min(y,innerHeight-H-12));let x,y,side;
+ if(q.right+G+W+12<=innerWidth){side='right';x=q.right+G;y=clampY(anchor-40)}
+ else if(q.left-G-W>=edge+12){side='left';x=q.left-G-W;y=clampY(anchor-40)}
+ else{side=q.top-H-G>12?'above':'below';x=Math.max(edge+12,Math.min(q.left+20,innerWidth-W-16));y=side=='above'?q.top-H-G:q.bottom+G}
+ if(innerWidth<=900&&q.top>innerHeight-H-60)d.classList.add('up'); // target is at the very end of the page, so move the tip above it
+ d.classList.add(side);d.style.left=x+'px';d.style.top=scrollY+y+'px';d.style.setProperty('--ay',Math.max(14,Math.min(anchor-y-8,H-34))+'px');
+ d.querySelector('[data-off]').onclick=()=>{tipsOn=false;open=-1;draw(1)};
+ d.querySelector('[data-n]').onclick=()=>{open=last?-1:open+1;tips(k);if(open<0)document.querySelector('.click-next')?.focus({preventScroll:true})};}
+addEventListener('keydown',e=>{if(e.key=='Escape'&&open>=0){open=-1;tips(location.hash.slice(1))}});
+document.addEventListener('click',e=>{if(e.target.matches('.tips-toggle')){tipsOn=!tipsOn;open=tipsOn?0:-1;draw(1)}});
+const names={start:'Start',a1:'A1',a2:'A2',a3:'A3',a5:'A5',b2:'B2'};
+function draw(keep){const k=location.hash.slice(1);root.innerHTML=(S[k]||S.start)()+(new URLSearchParams(location.search).has('shot')?'':`<nav aria-label="Reference screens" style="position:fixed;right:12px;bottom:12px;background:#fff;border:2px solid #141B2E;border-radius:10px;padding:6px 12px;z-index:9">Look only: ${Object.entries(names).map(([a,b])=>`<a href="#${a}" style="color:#1263A6;padding:4px">${b}</a>`).join(' ')}</nav>`);if(keep!==1){open=+(new URLSearchParams(location.search).get('tip')??0);scrollTo(0,0)}tips(k)}
+addEventListener('hashchange',draw);draw();document.fonts.ready.then(()=>tips(location.hash.slice(1)));
+</script>
+</body></html>

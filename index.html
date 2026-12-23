@@ -1,0 +1,1249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kestrel Keys</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* ===== From look.html ===== */
+/* 1. Tokens */
+:root{
+  --ink:#18181B; --ink-2:#2A2A2E; --ink-line:#3F3F46; --ink-quiet:#A1A1AA;
+  --guide:#FFFFFF; --guide-soft:#F8F8F9;
+  --ground:#ECECEE; --card:#FFFFFF; --inset:#F3F3F5;
+  --text:#18181B; --quiet:#5B5B66; --line:#E0E0E4; --input:#8A8A94;
+  --low:#2F6B4F; --low-bg:#E2EFE7; --medium:#985A12; --medium-bg:#F6EADB; --high:#B42318; --high-bg:#FBE5E3; --off:#71717A; --off-bg:#EEEEF0;
+  --title:"Bricolage Grotesque","IBM Plex Sans",system-ui,sans-serif;
+  --body:"IBM Plex Sans",system-ui,sans-serif;
+  --lift:0 1px 2px rgba(9,9,11,.05),0 8px 24px rgba(9,9,11,.06);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--text);font:400 15px/1.5 var(--body)}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}
+ul,ol{list-style:none}
+h1{font:700 30px/1.15 var(--title);letter-spacing:-.01em;text-wrap:balance}
+h2{font:700 19px/1.3 var(--title)}
+small,.small{font-size:13px}
+.quiet{color:var(--quiet)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+
+/* 2. Frame: guide on the left, product on the right */
+.frame{display:grid;grid-template-columns:296px minmax(0,1fr);min-height:100vh}
+.guide{background:var(--ink);color:#fff;padding:24px 20px;display:flex;flex-direction:column;gap:20px;position:sticky;top:0;height:100vh;overflow:auto}
+.guide :focus-visible{outline-color:#fff}
+.guide-tag{font-weight:600;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-quiet)}
+.guide h2{font-size:21px;margin-top:2px}
+.playing{display:flex;gap:12px;align-items:center}
+.playing small{color:var(--ink-quiet);display:block}
+.next{background:var(--guide);color:var(--ink);border-radius:12px;padding:16px}
+.next b{display:block;font:700 18px/1.3 var(--title);margin:2px 0 6px}
+.next button{margin-top:12px;width:100%;min-height:42px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-weight:600}
+.steps li{display:flex;gap:12px;padding:5px 0;color:var(--ink-quiet);position:relative}
+.steps i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--ink-line);background:var(--ink);font:600 13px/18px var(--body);text-align:center;z-index:1;font-style:normal}
+.steps li:not(:last-child)::after{content:"";position:absolute;left:10px;top:26px;bottom:-6px;width:2px;background:var(--ink-line)}
+.steps .done i{background:var(--ink-line);color:#fff}
+.steps .now{color:#fff;font-weight:600}
+.steps .now i{background:var(--guide);border-color:var(--guide);color:var(--ink)}
+.guide-foot{margin-top:auto;border-top:1px solid var(--ink-line);padding-top:14px;display:grid;gap:10px}
+.guide-foot button{background:none;border:1px solid #52525B;border-radius:8px;color:#fff;min-height:38px;padding:0 12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* 3. Black rings, tips and dashed boxes always mean the prototype is talking, never the product */
+.click-next{position:relative;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink);animation:pulse 1.8s ease-in-out infinite}
+.skip{display:flex;gap:20px;align-items:center;justify-content:space-between;background:var(--guide-soft);border:2px dashed var(--ink);border-radius:12px;padding:16px 20px;margin-top:20px}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--card),0 0 0 8px var(--ink)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 4. Product frame */
+.top{height:64px;background:var(--card);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 32px}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px/1 var(--title)}
+.brand svg{width:34px;height:34px}
+.person{display:flex;align-items:center;gap:10px;line-height:1.3}
+.face{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-weight:600;font-size:14px;color:#fff}
+.sam{background:#27272A}.chloe{background:#52525B}.nadia{background:#78716C}.app{background:var(--ink)}
+.page{max-width:1120px;margin:0 auto;padding:28px 32px 48px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--lift);padding:24px 28px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 312px;gap:20px;align-items:start}
+.btn{min-height:46px;padding:0 22px;border-radius:10px;border:0;background:var(--ink);color:#fff;font-weight:600;font-size:16px}
+.btn:hover{background:var(--ink-2)}
+.tool{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--ink);color:#fff}
+.tool svg{width:24px;height:24px}
+.word{display:inline-block;font-weight:600;font-size:13px;border-radius:6px;padding:2px 8px}
+.low{color:var(--low);--c:var(--low);--b:var(--low-bg)}.medium{color:var(--medium);--c:var(--medium);--b:var(--medium-bg)}.high{color:var(--high);--c:var(--high);--b:var(--high-bg)}.off{color:var(--off);--c:var(--off);--b:var(--off-bg)}
+.word{background:var(--b)}
+.wait{color:var(--text);background:#fff;box-shadow:inset 0 0 0 1.5px var(--text)}
+
+/* 5. The key line, now drawn as a key. Bow = owner, shaft length = life, shaft thickness = power */
+.scale,.key{display:grid;grid-template-columns:40px minmax(0,1fr) 140px}
+.scale .marks,.key .track{position:relative;grid-column:2}
+.scale .marks{height:20px;color:var(--quiet);font-size:13px}
+.marks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.key{height:52px;align-items:center}
+.bow{width:40px;height:40px;border-radius:50%;border:5px solid var(--c);background:var(--card);color:var(--c);display:grid;place-items:center;font-weight:600;font-size:13px;z-index:1}
+.track{height:52px}
+.track u{position:absolute;top:6px;bottom:6px;width:0;border-left:1px dashed #CDCDD3}
+.shaft{position:absolute;left:-3px;top:50%;transform:translateY(-50%);height:var(--t);width:calc(var(--len) + 3px);background:var(--c);border-radius:0 3px 3px 0;transition:width .4s,height .4s}
+.shaft::before,.shaft::after{content:"";position:absolute;top:calc(100% - 1px);width:7px;height:9px;background:var(--c);border-radius:0 0 2px 2px}
+.shaft::before{right:0}.shaft::after{right:12px;height:6px}
+.low{--t:5px}.medium{--t:13px}.high{--t:26px}.off{--t:5px}
+.date{position:absolute;left:calc(var(--len) + 12px);top:50%;transform:translateY(-50%);white-space:nowrap;font-weight:600;font-size:14px;color:var(--c);background:var(--b);border-radius:6px;padding:2px 8px;z-index:1}
+
+.key.waiting .shaft{background:var(--card);border:2px dashed var(--c);border-left:0}
+.key.waiting .shaft::before,.key.waiting .shaft::after{display:none}
+.key.waiting .bow{border-style:dashed;border-width:3px}
+.key.faded .shaft,.key.faded .bow{opacity:.35}
+
+/* 6. Shared blocks */
+.facts{display:grid;grid-template-columns:auto 1fr;gap:8px 20px}
+.facts dt{color:var(--quiet)}.facts dd{font-weight:500}
+.time li{position:relative;padding:0 0 18px 28px}
+.time li:last-child{padding-bottom:0}
+.time li::before{content:"";position:absolute;left:3px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--card);border:3px solid var(--input)}
+.time li.done::before,.time li.now::before{background:var(--ink);border-color:var(--ink)}
+.time li:not(:last-child)::after{content:"";position:absolute;left:8px;top:21px;bottom:-3px;width:2px;background:var(--line)}
+.time b{display:block}
+.note{background:var(--inset);border-radius:10px;padding:12px 16px}
+.stack{display:grid;gap:16px}
+
+/* 7. Request */
+.sentence{font:600 28px/1.55 var(--title);letter-spacing:-.01em}
+.blank{border:0;border-bottom:3px solid var(--ink);border-radius:6px 6px 0 0;background:var(--inset);padding:0 10px;font:inherit}
+.opt{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:10px 16px;cursor:pointer}
+.opt+.opt{margin-top:8px}
+.opt.on{border:2.5px solid var(--c);background:color-mix(in srgb,var(--b) 35%,#fff);padding:9px 15px}
+.opt .t{color:var(--text);display:grid;grid-template-columns:20px 1fr;gap:10px}
+.opt input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--ink)}
+.opt .t b{display:block;line-height:1.35}
+.field{width:100%;min-height:44px;border:1.5px solid var(--input);border-radius:8px;padding:0 12px;background:#fff;margin-top:6px}
+.go{display:flex;align-items:center;margin-top:20px}
+
+/* 8. Chat */
+.chat{display:grid;grid-template-columns:220px minmax(0,1fr);background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--lift);min-height:600px}
+.rooms{background:var(--ink-2);color:var(--ink-quiet);padding:20px 12px}
+.rooms strong{display:block;color:#fff;font:700 18px/1 var(--title);padding:0 10px 16px}
+.rooms small{display:block;padding:14px 10px 4px}
+.rooms span{display:block;padding:6px 10px;border-radius:8px}
+.rooms .on{background:#fff;color:var(--ink);font-weight:600}
+.talk{display:flex;flex-direction:column}
+.talk header{padding:16px 24px;border-bottom:1px solid var(--line);font-weight:600}
+.day{align-self:center;color:var(--quiet);font-size:13px;margin:16px 0 0}
+.msg{display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;padding:14px 24px}
+.msg time{color:var(--quiet);font-size:13px;margin-left:8px}
+.tag{font-size:13px;font-weight:600;background:var(--off-bg);color:var(--off);border-radius:4px;padding:1px 6px;margin-left:4px}
+.panel{border:1px solid var(--line);border-left:5px solid var(--ink);border-radius:10px;padding:18px 20px;margin-top:8px;max-width:560px}
+
+/* 9. Start */
+.start{max-width:1080px;margin:0 auto;padding:48px 32px}
+.start h1{font-size:46px;max-width:17ch}
+.start .lead{font-size:18px;max-width:60ch;margin:14px 0 28px}
+.stories{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.story{display:flex;flex-direction:column;gap:14px}
+.story .btn{align-self:flex-start;margin-top:auto}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:28px;padding-top:24px;border-top:1px solid #D4D4D8}
+.swatch{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--ink);border:2px solid var(--ink);vertical-align:-2px;margin-right:6px}
+
+/* 10. Decision */
+.cmp{border:1.5px solid var(--line);border-radius:14px;padding:14px 18px}
+.cmp+.cmp{margin-top:12px}
+.cmp.on{border:2.5px solid var(--c);background:color-mix(in srgb,var(--b) 35%,#fff)}
+.cmp .head{display:flex;justify-content:space-between;gap:12px;color:var(--text)}
+.cmp .leak{color:var(--text)}
+.choice{display:grid;grid-template-columns:20px 1fr;gap:10px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.choice.on{border:2.5px solid var(--ink);padding:9px 11px;background:var(--inset)}
+.choice input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--ink)}
+.choice b,.choice small{display:block}
+
+/* 11. Tips: info dots and pointer boxes */
+[data-t]{scroll-margin:24px}
+.has-tip{position:relative}
+.i{position:absolute;right:-10px;top:-10px;z-index:3;display:grid;place-items:center;width:24px;height:24px;padding:0;border-radius:50%;border:2px solid var(--card);background:var(--ink);color:#fff;font:700 14px/1 var(--title)}
+button.i::after{content:"";position:absolute;inset:-8px}
+.pointed{outline:2px dashed var(--ink);outline-offset:6px;border-radius:12px}
+.tip{position:absolute;z-index:8;width:330px;background:var(--ink);color:#fff;border:2px solid var(--ink);border-radius:12px;padding:14px 16px;box-shadow:0 12px 32px rgba(9,9,11,.28)}
+.tip::before{content:"";position:absolute;width:16px;height:16px;background:var(--ink);border:2px solid var(--ink);border-right:0;border-bottom:0;left:var(--ax,28px)}
+.tip.below::before{top:-10px;transform:rotate(45deg)}
+.tip.above::before{bottom:-10px;transform:rotate(225deg)}
+.tip.right::before{left:-10px;top:var(--ay);transform:rotate(-45deg)}
+.tip.left::before{left:auto;right:-10px;top:var(--ay);transform:rotate(135deg)}
+.tip h3{font:700 17px/1.3 var(--title);margin:2px 0 6px}
+.tip small{color:var(--ink-quiet)}
+.tip :focus-visible{outline-color:#fff}
+.tip .fix{background:var(--ink-2);border-radius:8px;padding:8px 10px;margin-top:10px;font-size:14px}
+.tip .row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.tip button{min-height:38px;border-radius:8px;padding:0 14px;font-weight:600;border:1.5px solid #52525B;background:none;color:#fff}
+.tip .main{background:#fff;color:var(--ink);border-color:#fff}
+
+/* ===== Additions for the full prototype ===== */
+.product{min-width:0}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+[tabindex="-1"]:focus{outline:none}
+.enter{animation:fade .24s cubic-bezier(.2,0,0,1)}
+@keyframes fade{from{opacity:0}}
+
+/* Screen changes: the old screen fades out, the new one fades in and rises a little. The guide only crossfades. */
+.guide{view-transition-name:guide}
+::view-transition-old(root){animation:.16s cubic-bezier(.4,0,1,1) both vt-out}
+::view-transition-new(root){animation:.34s cubic-bezier(.2,0,0,1) .05s both vt-in}
+::view-transition-old(guide),::view-transition-new(guide){animation-duration:.24s;animation-timing-function:ease}
+@keyframes vt-out{to{opacity:0}}
+@keyframes vt-in{from{opacity:0;transform:translateY(10px)}}
+
+/* Presses and choices ease instead of snapping */
+.btn,.next button,.guide-foot button,.phone-foot button,.tip button,.steps button,.i,.link,.blank{transition:background-color .15s,color .15s,box-shadow .15s,transform .1s}
+.opt,.choice,.cmp{transition:border-color .18s,background-color .18s}
+.tip{animation:tip-in .22s cubic-bezier(.2,0,0,1)}
+@keyframes tip-in{from{opacity:0;transform:translateY(6px)}}
+
+/* Guide controls: hover, pressed, finished steps as buttons */
+.next button:hover{background:var(--ink-2)}
+.guide-foot button:hover{background:var(--ink-2)}
+.steps button{display:flex;gap:12px;align-items:center;padding:0;border:0;background:none;color:inherit;text-align:left;border-radius:6px}
+.steps button:hover{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.btn:active,.next button:active,.guide-foot button:active,.steps button:active,.tip button:active{transform:translateY(1px)}
+.btn-out{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
+.btn-out:hover{background:var(--inset)}
+.btn-danger{background:#fff;color:var(--high);box-shadow:inset 0 0 0 2px var(--high)}
+.btn-danger:hover{background:var(--high-bg)}
+.btn-out.click-next,.btn-danger.click-next{box-shadow:inset 0 0 0 2px currentColor,0 0 0 3px var(--card),0 0 0 5px var(--ink)}
+.link{min-height:40px;border:0;background:none;padding:0 4px;color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.link:hover{color:var(--quiet)}
+.tip button:hover{background:var(--ink-2)}.tip .main:hover{background:#E4E4E7}
+.i:hover{background:var(--ink-2)}
+
+/* Headings, notes and forms */
+.phead{display:flex;gap:16px;align-items:center;margin-bottom:22px}
+.phead h1{font-size:27px}
+.phead .grow{flex:1;min-width:0}
+.nts{margin:0 0 2px}
+.err{color:var(--high);font-weight:600;margin-top:10px}
+.field[aria-invalid="true"]{border:2px solid var(--high)}
+textarea.field{padding:10px 12px;resize:vertical;min-height:96px;display:block}
+.flabel{display:block;margin-top:18px}
+.bw{position:relative;display:inline-block;max-width:100%;vertical-align:baseline}
+.bw svg{position:absolute;right:10px;top:50%;transform:translateY(-40%);width:14px;height:14px;pointer-events:none}
+.blank{color:var(--text);line-height:1.3;max-width:100%;min-width:3em}
+textarea.blank{resize:none;overflow:hidden;vertical-align:bottom;display:inline-block}
+select.blank{appearance:none;-webkit-appearance:none;padding-right:32px;cursor:pointer}
+.blank:hover{background:#E4E4E7}
+.blank.bad{border-bottom-color:var(--high);background:var(--high-bg)}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.acc-title{display:flex;justify-content:space-between;align-items:end;margin:22px 0 10px}
+legend.acc-title{float:left;width:100%;padding:0}
+legend.acc-title+*{clear:both}
+.opt.scale-row{border-color:transparent;padding-block:0;margin:0;cursor:default}
+.opt-static{cursor:default}
+.radio{display:flex;gap:10px;align-items:center;min-height:40px;cursor:pointer}
+.radio input{width:18px;height:18px;margin:0;accent-color:var(--ink)}
+.similar{border:1.5px solid var(--line);border-radius:12px;padding:14px 18px;margin-top:18px}
+.similar legend{float:left;width:100%;font:700 19px/1.3 var(--title);margin-bottom:6px}
+.similar legend+*{clear:both}
+.outcome{margin-top:16px;font-weight:600}
+.pnote{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--guide-soft);border:2px dashed var(--ink);border-radius:12px;padding:12px 16px}
+.pnote .btn{min-height:42px}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}
+.done-line{font-weight:600;font-size:16px}
+.decide-go{display:flex;flex-direction:column;align-items:center;gap:10px}
+.decide-go .btn{align-self:stretch;margin:4px 4px 0}
+.warn{background:var(--high-bg);color:var(--high);font-weight:600;border-radius:10px;padding:10px 12px}
+.tagline{margin:4px 0 0}
+.kv{margin-top:20px}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+
+/* Key extras: use dots, the preview outline, the turned-off stub, the movement */
+.date{transition:left .4s}
+.shaft{transition:width .4s,height .4s,background-color .4s,border-color .4s,opacity .4s}
+.bow{transition:border-color .4s,color .4s,opacity .4s}
+.use{position:absolute;top:50%;width:9px;height:9px;border-radius:50%;background:var(--c);border:1.5px solid #fff;transform:translate(-50%,-50%);z-index:1}
+.preview{position:absolute;left:-3px;top:50%;transform:translateY(-50%);height:calc(var(--t) + 14px);width:calc(100% + 3px);border:2px dashed var(--c);border-radius:4px;opacity:0;transition:opacity .15s}
+.preview.on{opacity:1}
+.keybox{position:relative}
+
+/* Finish panel (part of the guide) */
+.finish{margin-top:20px;background:var(--card);border:2px dashed var(--ink);border-radius:16px;padding:24px 28px}
+.finish .guide-tag{color:#fff;background:var(--ink);display:inline-block;border-radius:6px;padding:2px 8px;margin-bottom:8px}
+.finish h2{font-size:24px}
+.finish h3{font:700 17px/1.3 var(--title);margin:16px 0 8px}
+.solves li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;padding:9px 12px;border-radius:8px;color:var(--quiet)}
+.solves li+li{margin-top:2px}
+.solves li.hit{background:var(--inset);color:var(--text)}
+.solves li.hit b{font-weight:600}
+.solves .head{color:var(--quiet);font-size:13px;font-weight:600;padding-block:0}
+.finish .actions{margin-top:18px}
+.all-seen{margin-top:14px;font-weight:600}
+
+/* Dialogs */
+dialog{border:0;border-radius:16px;padding:24px 28px;box-shadow:0 20px 60px rgba(9,9,11,.3);width:min(440px,calc(100vw - 32px));color:var(--text)}
+dialog::backdrop{background:rgba(9,9,11,.5)}
+dialog p{margin:8px 0 22px}
+
+/* Phone guide controls live below the content */
+.phone-foot{display:none}
+@media (min-width:901px) and (max-width:1366px){.tip{width:300px}}
+.tip.phone{position:fixed;left:10px;right:10px;bottom:10px;width:auto}
+.tip.phone::before{display:none}
+
+/* From look.html, phone */
+@media (max-width:900px){
+  [data-t]{scroll-margin-top:150px}
+  .i{right:-6px}
+  .frame{display:block}
+  .guide{position:sticky;height:auto;z-index:5;padding:10px 14px;gap:0}
+  .guide>*:not(.next){display:none}
+  .next{padding:10px 14px}.next p{display:none}.next b{font-size:16px;margin:0}
+  .next button{margin-top:8px;min-height:40px}
+  .page,.start{padding:20px 14px}.top{padding:0 14px}.person small{display:none}
+  .two,.stories,.how,.chat{grid-template-columns:minmax(0,1fr)}
+  .cmp .head{align-items:start}
+  .rooms{display:none}.msg{padding:14px}
+  .card{padding:18px 16px}.sentence{font-size:21px}.start h1{font-size:32px}
+  .opt{grid-template-columns:minmax(0,1fr);gap:4px}
+  .scale,.key{grid-template-columns:40px minmax(0,1fr) 16px}
+  .key{height:78px}.key .track{height:78px}.key .date{top:auto;bottom:-2px;left:0;transform:none}.track u{top:14px;bottom:26px}
+  .skip,.go{flex-direction:column;align-items:stretch;gap:14px}
+  .phone-foot{display:grid;gap:10px;margin-top:24px;background:var(--ink);color:#fff;border-radius:16px;padding:16px}
+  .phone-foot button{background:none;border:1px solid #52525B;border-radius:8px;color:#fff;min-height:40px;padding:0 12px}
+  .phone-foot :focus-visible{outline-color:#fff}
+  .phead{align-items:flex-start}.phead h1{font-size:24px}
+  .finish{padding:18px 16px}
+  .solves li{grid-template-columns:minmax(0,1fr);gap:2px}
+  .solves .head{display:none}
+  .panel{padding:14px}
+  .pnote .btn{width:100%}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ===== Icons (from look.html) ===== */
+const icon = {
+  key: '<svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#18181B"/><circle cx="11" cy="17" r="5" fill="none" stroke="#fff" stroke-width="3"/><path d="M16 17h13M28 17v5M23 17v4" stroke="#fff" stroke-width="3" fill="none"/></svg>',
+  code: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 6l-5 6 5 6M16 6l5 6-5 6M13.5 5l-3 14"/></svg>',
+  crm: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg>',
+  down: '<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg>'
+};
+
+/* ===== Mock data (HANDOFF.md section 10, UI.md section 9) ===== */
+const DATA = {
+  people: {
+    sam:   { cls: "sam",   ini: "SW", name: "Sam Whitaker", role: "Platform engineer" },
+    chloe: { cls: "chloe", ini: "CM", name: "Chloe Martin", role: "Tool admin, code repository" },
+    nadia: { cls: "nadia", ini: "NH", name: "Nadia Haddad", role: "Sales analyst" }
+  },
+  jobs: ["publish releases", "post alerts", "read data for a dashboard", "read data for a report",
+         "open tickets", "fix an outage", "something else"],
+  tools: ["the code repository", "the CRM", "Slack", "cloud hosting", "the support desk",
+          "payments", "the HR system", "email marketing"],
+  a: {
+    uses: "the mobile app release script", job: "publish releases", tool: "the code repository",
+    reason: "The script failed once with a permission error",
+    note: "This covers the release. The script doesn't need admin rights.",
+    usedBy: "Release script for the mobile app", purpose: "Publishes the mobile app release",
+    manager: "Arjun Mehta", decided: "13:00", today: "23 December 2026", day: "Wednesday 23 December 2026"
+  },
+  b: {
+    uses: "the regional sales dashboard", job: "read data for a dashboard", tool: "the CRM",
+    access: "Read sales totals by region", purpose: "Feeds the regional sales dashboard",
+    breaks: "Regional leads lose their weekly numbers", manager: "Priya Nair",
+    day10: "2 January 2027", day: "Saturday 2 January 2027"
+  },
+  keys: {
+    starter: { level: "low",    length: "14d", date: "6 January 2027",  label: "Low access until 6 January 2027" },
+    less:    { level: "medium", length: "6m",  date: "23 June 2027",    label: "Medium access until 23 June 2027" },
+    asked:   { level: "high",   length: "30d", date: "22 January 2027", label: "High access until 22 January 2027" },
+    waiting: { level: "high",   length: "30d", state: "waiting",        label: "High access, waiting for a decision" },
+    kept:    { level: "low",    length: "6m",  date: "2 July 2027",     label: "Low access until 2 July 2027" }
+  },
+  stories: {
+    A: { title: "Sam asks for too much",
+         steps: ["Sam needs a key", "Ask for a key", "See what Sam has now", "Chloe gets the request", "Chloe decides", "Sam gets the answer", "Look at the key"],
+         screens: ["A1", "A2", "A3", "A4", "A5", "A6", "A7"], endings: ["less", "asked", "decline"] },
+    B: { title: "Nadia earns a longer key",
+         steps: ["Ask for a key", "Get it in minutes", "Day 10: still need it?", "See the result"],
+         screens: ["B1", "B2", "B3", "B4"], endings: ["keep", "off"] }
+  }
+};
+const K = DATA.keys, A = DATA.a, B = DATA.b;
+
+/* ===== Tips (look.html for A1, A2, A3, A5, B2; UI.md 3.8 for the rest) ===== */
+// [target, feature name, what to do and what it does, problem it fixes]
+// Tips that only move the prototype along (send, switch person, skip ahead) have no problem line.
+const TIPS = {
+  A1: [["start", "Ask from chat", "Press “Request a key”. It opens a short request, already filled in for this story.", "The last IT process took 5 days, so people went around it. This starts where they already work."]],
+  A2: [["ask", "Three questions", "These three blanks are the questions: what will use the key, what job it does, and in which tool. Press a blank to change it.", "For most of the 600 keys, nobody knew the purpose. Here it is written down before the key exists."],
+       ["access", "More power, shorter life", "Pick how much access the job needs. A thick key can do more, so it ends sooner. Leave “Admin rights” selected for this story.", "Half the sample keys with a known purpose had more access than they needed."],
+       ["when", "You know who and when", "This changes with your choice. It names the person who decides and the time they must answer by.", "Slow, unclear waits push people to make a personal key in two minutes."],
+       ["send", "Now send it", "Press “Send request”. The starter key comes first, and the rest goes to Chloe."]],
+  A3: [["both", "Start small", "The solid key works now. The dashed one is only a request, and gives no access yet.", "A safe key in minutes gives people no reason to go around the process."],
+       ["track", "One place to see progress", "Nothing to press here. It shows what is done and what is still waiting.", "Nobody has to chase IT for an answer."],
+       ["skip", "Change person", "Press “Continue as Chloe” to see the same request from the other side."]],
+  A4: [["review", "One person decides", "Press “Review request” to see the details. There is no approve button here, so nobody approves without looking.", "A quick yes in chat is how keys end up with too much access."]],
+  A5: [["compare", "Asked for and needed, side by side", "Compare the two keys. The top one is what Sam asked for. The lower one is what this job usually needs.", "A published key took three days to understand. Here Chloe sees what a leak would expose before saying yes."],
+       ["know", "Everything needed to decide", "Read this once. It answers the questions Chloe would otherwise have to ask Sam.", "Admins get few interruptions, and security is told without becoming a second approver."],
+       ["decide", "Three answers, not two", "Pick one, then press the button below it. “Approve with less” gives Sam a key that fits the job.", "A plain yes or no leads to keys with too much access."]],
+  A6: [["message", "The answer, with the reason", "Nothing to fill in. The first line gives the answer, and Chloe's note explains it.", "Sam knows what to do next without chasing anyone."]],
+  A7: [["facts", "Everything about one key", "Read who owns it, what it is for and when it ends.", "It took Kestrel three days to find this out after a key was published."],
+       ["turnoff", "Turn it off, safely", "Press it to end the key. You see what will stop working before you confirm.", "Keys used to work until somebody remembered them."]],
+  B1: [["sentence", "Three questions", "It is filled in. Press a blank to change it.", "For most of the 600 keys, nobody knew the purpose."],
+       ["similar", "No accidental copies", "Choose whether this is the same job. Leave “different job” selected for this story.", "The 30 sample keys include 2 pairs that do the same job."],
+       ["get", "No approval needed", "Press it. The key can only read totals, so a rule approves it.", "Three security people can't review every request."]],
+  B2: [["small", "A small key, right away", "Nothing to press. This key can only read totals, and cannot see customer records.", "Low-risk requests need no approval, so three security people are not swamped."],
+       ["life", "It ends by itself", "The key stops on 6 January unless Nadia says it is still needed.", "8 of the 30 sample keys had not been used for more than 6 months, yet still worked."],
+       ["skip", "Jump forward in time", "Press “Skip to day 10” to see the question Nadia gets."]],
+  B3: [["question", "Earn the rest", "Say what would break without the key, then choose. Keeping it needs a real answer from its owner.", "Keys used to stay forever because nobody asked."],
+       ["dots", "Proof that it is used", "Nothing to press. Each dot is a day the key was used.", "8 of the 30 sample keys had not been used for more than 6 months."]],
+  B4: [["key", "It earned a longer life", "Nothing to press. If kept, the key grows to 6 months. If not, it stops now.", "Every key now has an end date and an owner who chose it."]]
+};
+
+/* ===== State ===== */
+const freshA = () => ({ uses: A.uses, job: A.job, tool: A.tool, access: "admin", reason: A.reason,
+  decision: "less", notes: { less: A.note, asked: "", decline: "" }, decided: false, keyOff: false });
+const freshB = () => ({ uses: B.uses, job: B.job, tool: B.tool, similar: "different", breaks: B.breaks, result: null });
+const S = {
+  screen: "start", story: "A", a: freshA(), b: freshB(),
+  seen: new Set(),            // endings seen, for this page load only
+  tipsOn: new URLSearchParams(location.search).get("tips") !== "off",
+  tipSeen: new Set(),         // screens whose first tip has opened by itself
+  openTip: -1
+};
+
+/* ===== Small helpers ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const WORD = { low: "Low", medium: "Medium", high: "High" };
+const word = lv => `<span class="word ${lv}">${WORD[lv]}</span>`;
+const status = (t, cls = "wait") => `<span class="word ${cls}">${t}</span>`;
+const face = p => `<span class="face ${DATA.people[p].cls}" aria-hidden="true">${DATA.people[p].ini}</span>`;
+const facts = rows => `<dl class="facts">${rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>`;
+const timeline = items => `<ol class="time">${items.map(([cls, b, t]) => `<li class="${cls}"><b>${b}</b>${t}</li>`).join("")}</ol>`;
+const opts = list => list.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+
+/* ===== The key drawing ===== */
+const LEN = { today: "22px", "14d": "33.3%", "30d": "66.7%", "6m": "100%" };
+const scale = (note = false) =>
+  (note ? '<p class="small quiet nts">Not to scale</p>' : "") +
+  '<div class="scale" aria-hidden="true"><div class="marks"><span style="left:0">Today</span><span style="left:33.3%">14 days</span><span style="left:66.7%">30 days</span><span style="left:100%">6 months</span></div></div>';
+const keyClass = o => "key " + (o.state === "off" ? "off" : o.level) + (o.state === "waiting" ? " waiting" : "") + (o.faded ? " faded" : "");
+const keyDate = o => o.state === "waiting" ? "Waiting" : o.date;
+const keyLen = o => LEN[o.state === "off" ? "today" : o.length];
+// o: one of DATA.keys plus { who, faded, id, dots, preview }
+function key(o) {
+  const end = parseFloat(LEN[o.length]);
+  const dots = o.dots ? Array.from({ length: o.dots }, (_, i) => `<i class="use" style="left:${(end * (i + 0.5) / o.dots).toFixed(2)}%"></i>`).join("") : "";
+  return `<div class="${keyClass(o)}"${o.id ? ` id="${o.id}"` : ""} role="img" aria-label="${esc(o.label)}">` +
+    `<div class="bow">${o.who}</div><div class="track" style="--len:${keyLen(o)}">` +
+    `<u style="left:33.3%"></u><u style="left:66.7%"></u><u style="left:100%"></u>` +
+    (o.preview ? '<div class="preview"></div>' : "") +
+    `<div class="shaft"></div>${dots}<div class="date">${esc(keyDate(o))}</div></div></div>`;
+}
+// Changes the same elements, so the 400ms movement plays.
+function updateKey(el, o) {
+  el.className = keyClass(o);
+  el.setAttribute("aria-label", o.label);
+  el.querySelector(".track").style.setProperty("--len", keyLen(o));
+  el.querySelector(".date").textContent = keyDate(o);
+}
+function animateKey(el, o) {
+  void el.offsetWidth;
+  requestAnimationFrame(() => requestAnimationFrame(() => updateKey(el, o)));
+}
+const offKey = (k, date) => ({ level: k.level, length: k.length, state: "off",
+  date: "Turned off " + date, label: WORD[k.level] + " access, turned off on " + date });
+
+/* ===== Shared product pieces ===== */
+function topbar(p) {
+  const P = DATA.people[p];
+  return `<header class="top"><div class="brand">${icon.key}Kestrel Keys</div>` +
+    `<div class="person">${face(p)}<div><strong>${P.name}</strong><br><small class="quiet">${P.role}</small></div></div></header>`;
+}
+const phead = (ic, title, sub, extra = "") =>
+  `<div class="phead"><span class="tool">${icon[ic]}</span><div class="grow"><h1 tabindex="-1">${title}</h1><p class="quiet">${sub}</p></div>${extra}</div>`;
+
+function chat({ channels, day, msgs }) {
+  return `<div class="chat"><nav class="rooms" aria-label="Chat list, for display only"><strong>Kestrel</strong><small>Channels</small>` +
+    channels.map(c => `<span>${c}</span>`).join("") +
+    `<small>Apps</small><span class="on">Kestrel Keys</span></nav>` +
+    `<div class="talk"><header>Kestrel Keys</header><h1 class="sr" tabindex="-1">Chat with Kestrel Keys</h1><div class="day">${day}</div>${msgs}</div></div>`;
+}
+const personMsg = (p, time, text) =>
+  `<div class="msg">${face(p)}<div><strong>${DATA.people[p].name}</strong><time>${time}</time><p>${text}</p></div></div>`;
+const appMsg = (time, body, t = "") =>
+  `<div class="msg"><span class="face app" aria-hidden="true">KK</span><div><strong>Kestrel Keys</strong><span class="tag">App</span><time>${time}</time>` +
+  `<div class="panel stack"${t ? ` data-t="${t}"` : ""}>${body}</div></div></div>`;
+const band = (title, text, label, id) =>
+  `<div class="skip"><div><strong>${title}</strong><p>${text}</p></div><div class="go" style="margin:0"><button type="button" class="btn" id="${id}" data-t="skip">${label}</button></div></div>`;
+
+/* ===== The request sentence (A2, B1) ===== */
+function sentenceHTML(t) {
+  return `<p class="sentence" data-t="${t}">I need a key for ` +
+    `<label class="sr" for="f-uses">What will use the key</label><textarea id="f-uses" class="blank" rows="1" autocomplete="off" aria-describedby="err-uses"></textarea> to ` +
+    `<label class="sr" for="f-job">What is the job</label><span class="bw"><select id="f-job" class="blank" data-k="job">${opts(DATA.jobs)}</select>${icon.down}</span> in ` +
+    `<label class="sr" for="f-tool">Which tool</label><span class="bw"><select id="f-tool" class="blank" data-k="tool">${opts(DATA.tools)}</select>${icon.down}</span>.</p>` +
+    `<p class="err" id="err-uses" hidden>Add the name of the script, dashboard or bot</p>`;
+}
+const measureCtx = document.createElement("canvas").getContext("2d");
+function sizeBlank(el) {
+  const cs = getComputedStyle(el);
+  measureCtx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const text = el.tagName === "SELECT" ? el.options[el.selectedIndex].text : el.value;
+  el.style.width = Math.ceil(measureCtx.measureText(text).width + parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight) + 4) + "px";
+  // The text blank wraps onto a second line when the sentence is narrower than its words, as on a phone.
+  if (el.tagName === "TEXTAREA") { el.style.height = "auto"; el.style.height = el.scrollHeight + "px"; }
+}
+function setUsesError(root, on) {
+  const u = root.querySelector("#f-uses");
+  root.querySelector("#err-uses").hidden = !on;
+  u.classList.toggle("bad", on);
+  u.setAttribute("aria-invalid", on ? "true" : "false");
+}
+function mountSentence(root, st, onChange) {
+  const uses = root.querySelector("#f-uses"), job = root.querySelector("#f-job"), tool = root.querySelector("#f-tool");
+  uses.value = st.uses; job.value = st.job; tool.value = st.tool;
+  [uses, job, tool].forEach(sizeBlank);
+  uses.addEventListener("input", () => { st.uses = uses.value; sizeBlank(uses); if (uses.value.trim()) setUsesError(root, false); });
+  uses.addEventListener("keydown", e => { if (e.key === "Enter") e.preventDefault(); });
+  [job, tool].forEach(sel => {
+    sel.addEventListener("change", () => { st[sel.dataset.k] = sel.value; sizeBlank(sel); onChange(); });
+    sel.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); try { sel.showPicker(); } catch (_) {} } });
+  });
+}
+function usesOk(root, st) {
+  const ok = !!st.uses.trim();
+  setUsesError(root, !ok);
+  if (!ok) root.querySelector("#f-uses").focus();
+  return ok;
+}
+const protoNote = (text, label) =>
+  `<div class="pnote"><span><strong>Prototype:</strong> ${text}</span><button type="button" class="btn btn-out" id="fix">${label}</button></div>`;
+
+/* ===== A2 timeline: the same facts as UI.md's A2 table, changing with the choice ===== */
+const WHEN = {
+  starter: [["now", "In about 5 minutes", "Your starter key is ready. Nobody needs to approve it."],
+            ["", "6 January 2027", "It stops working, unless you keep it."]],
+  less:    [["now", "In about 5 minutes", "Your starter key is ready. Nobody needs to approve it."],
+            ["", "Within 4 working hours", "Chloe Martin decides on write access."],
+            ["", "23 June 2027", "Write access ends. We'll ask you 14 and 3 days before."]],
+  admin:   [["now", "In about 5 minutes", "Your starter key is ready. Nobody needs to approve it."],
+            ["", "By 10:00 tomorrow", "Chloe Martin decides on admin rights. Security is told."],
+            ["", "22 January 2027", "Admin rights would end, unless Chloe decides again."]]
+};
+
+/* ===== Screens ===== */
+const DECISIONS = {
+  less:    { name: "Approve with less", desc: "Write to the mobile app repository. Suggested.", button: "Approve with less",    done: "Approved with less" },
+  asked:   { name: "Approve as asked",  desc: "Admin rights on every repository",               button: "Approve admin rights", done: "Approved as asked" },
+  decline: { name: "Decline",           desc: "Sam keeps the starter key until it ends",        button: "Decline request",      done: "Declined" }
+};
+
+const SCREENS = {
+  A1: {
+    person: "sam",
+    html: () => chat({ channels: ["# deploys", "# platform"], day: A.day, msgs:
+      personMsg("sam", "09:57", "I need a key for the mobile app release script.") +
+      appMsg("09:58", `<h2>Tell me about the job and I'll sort out the key</h2>${key({ ...K.starter, who: "SW" })}` +
+        `<p>Answer three questions. A small starter key is ready in minutes, with no approval. If the job needs more, one person decides.</p>` +
+        `<div class="go" style="margin:0"><button type="button" class="btn" data-go="A2" data-t="start" data-ring>Request a key</button></div>`) }),
+    guide: () => ({ next: "Press “Request a key”", why: "Sam needs a key for a script that publishes the mobile app. It starts in chat, where people already work." })
+  },
+
+  A2: {
+    person: "sam",
+    html: () => `<div class="two"><section class="card"><h1 class="sr" tabindex="-1">Ask for a key</h1>` +
+      sentenceHTML("ask") +
+      `<fieldset><legend class="acc-title"><h2>How much access?</h2></legend><div data-t="access">` +
+        `<div class="opt scale-row"><span class="small quiet">Not to scale</span>${scale()}</div>` +
+        accessOpt("starter", "Starter", "Test repository only", K.starter) +
+        accessOpt("less", "Write to one repository", "Usually enough for this job", K.less) +
+        accessOpt("admin", "Admin rights", "Every repository", K.asked) +
+      `</div></fieldset>` +
+      `<label class="flabel" id="reason-field"><strong>Why isn't the starter key enough?</strong>` +
+        `<input id="f-reason" class="field" type="text" autocomplete="off" aria-describedby="err-reason"></label>` +
+      `<p class="err" id="err-reason" hidden>Say why the starter key isn't enough.</p>` +
+      `<div class="go" id="send-area"></div></section>` +
+      `<aside class="stack"><section class="card" data-t="when"><h2 style="margin-bottom:14px">When you send this</h2><div id="when" aria-live="polite"></div></section>` +
+      `<section class="card"><h2 style="margin-bottom:10px">Filled in for you</h2>${facts([["Owner", "Sam Whitaker"], ["Manager", A.manager]])}</section>` +
+      `<section class="card"><h2 style="margin-bottom:6px">A similar key exists</h2><p class="small">K-007 publishes each release from the release pipeline. It has no current owner, so there is nobody to ask about sharing it. You can carry on.</p></section></aside></div>`,
+    mount(root) {
+      const st = S.a, reason = root.querySelector("#f-reason");
+      reason.value = st.reason;
+      mountSentence(root, st, () => updateA2(root));
+      root.querySelectorAll('input[name="access"]').forEach(r => {
+        r.checked = r.value === st.access;
+        r.addEventListener("change", () => { st.access = r.value; updateA2(root); });
+      });
+      reason.addEventListener("input", () => {
+        st.reason = reason.value;
+        if (reason.value.trim()) { root.querySelector("#err-reason").hidden = true; reason.removeAttribute("aria-invalid"); }
+      });
+      updateA2(root, true);
+    },
+    guide: () => {
+      if (S.a.tool !== A.tool) return { next: "Press “Choose the code repository”", why: "This story follows the code repository." };
+      if (S.a.access !== "admin") return { next: "Press “Choose admin rights”", why: "This story follows the admin rights request." };
+      return { next: "Press “Send request”", why: "It is filled in for you. Compare the three keys first: more power means a shorter life. You can change any blank." };
+    }
+  },
+
+  A3: {
+    person: "sam",
+    html: () => `<div class="two"><section class="card">` +
+      phead("code", "Your starter key is ready. Wider access is with Chloe.", "Request R-2 · Sent today at 10:00") +
+      `<div class="note" data-t="both" style="padding:20px 20px 16px">${scale(true)}${key({ ...K.starter, who: "SW" })}` +
+        `<p style="margin:2px 0 18px"><strong>Starter key.</strong> ${word("low")} ${status("Ready")} Test repository only. Delivered securely.</p>` +
+        `${key({ ...K.waiting, who: "SW" })}<p style="margin-top:2px"><strong>Admin rights.</strong> ${word("high")} ${status("Waiting")} Every repository. Chloe Martin decides by 10:00 tomorrow, 24 December.</p></div>` +
+      `<div class="kv">${facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose], ["Ends", "6 January 2027, unless kept"]])}</div></section>` +
+      `<section class="card" data-t="track"><h2 style="margin-bottom:14px">Your request</h2>${timeline([
+        ["done", "Today, 10:00", "You sent the request. Security was told."],
+        ["done", "Starter key ready", "You can start on the test repository."],
+        ["", "By 10:00 tomorrow", "Chloe Martin decides on admin rights. You'll get the answer in Slack."]])}</section></div>` +
+      band("Prototype: Sam's part is done for now", "Switch to Chloe Martin, who has just received this request.", "Continue as Chloe", "band-next"),
+    mount(root) { root.querySelector("#band-next").addEventListener("click", () => go("A4")); },
+    ring: "#band-next",
+    guide: () => ({ next: "Switch to Chloe", why: "Sam already has a small key and can start. The dashed key is still waiting for Chloe Martin.",
+                    action: ["Continue as Chloe", () => go("A4")] })
+  },
+
+  A4: {
+    person: "chloe",
+    html: () => chat({ channels: ["# deploys", "# platform"], day: A.day, msgs:
+      appMsg("10:00", `<h2>Sam Whitaker is requesting admin rights on every repository</h2>` +
+        `<p>${word("high")} · Decide by 10:00 tomorrow · Security has been told</p>` +
+        facts([["For", A.usedBy], ["Reason", `"${esc(S.a.reason)}"`]]) +
+        `<div class="go" style="margin:0"><button type="button" class="btn" data-go="A5" data-t="review" data-ring>Review request</button></div>` +
+        `<p class="quiet">Sam already has a starter key, so work isn't fully blocked.</p>`) }),
+    guide: () => ({ next: "Press “Review request”", why: "You are now the tool admin. Chloe is the only person who has to decide." })
+  },
+
+  A5: {
+    person: "chloe",
+    html: () => {
+      const st = S.a;
+      const sub = "R-2 · Sent today at 10:00 · " + (st.decided ? "" : status("Waiting for you") + " · ") + "Decide by 10:00, 24 December";
+      return phead("code", "Sam Whitaker is requesting admin rights on every repository", sub) +
+        `<div class="two"><div class="stack"><section class="card" data-t="compare"><div style="margin:0 20px 6px">${scale(true)}</div>` +
+          `<div class="cmp high" data-show="asked"><div class="head"><strong>What Sam asked for: admin rights, every repository</strong>${word("high")}</div>${key({ ...K.asked, who: "SW" })}<p class="leak"><strong>If it leaked:</strong> every repository could be changed or deleted</p></div>` +
+          `<div class="cmp medium" data-show="less"><div class="head"><strong>What this job usually needs: write, mobile app repository</strong>${word("medium")}</div>${key({ ...K.less, who: "SW" })}<p class="leak"><strong>If it leaked:</strong> one repository could be changed</p></div>` +
+          `<div class="cmp low" data-show="starter" hidden><div class="head"><strong>Starter key: Sam keeps it, test repository only</strong>${word("low")}</div>${key({ ...K.starter, who: "SW" })}<p class="leak">Ends 6 January 2027</p></div></section>` +
+        `<section class="card" data-t="know"><h2 style="margin-bottom:12px">What you should know</h2>${facts([
+          ["Reason", `“${esc(st.reason)}”`], ["Used by", A.usedBy], ["Right now", "Sam has a starter key for the test repository"],
+          ["Similar key", "K-007 publishes each release. It has admin rights and no owner."],
+          ["Security", "Told at 10:00. They can pause this key, but they are not a second approver."]])}</section></div>` +
+        `<section class="card stack" id="decision-area" ${st.decided ? "" : 'data-t="decide"'} style="position:sticky;top:20px">${decisionHTML()}</section></div>` +
+        (st.decided ? band("Prototype: Chloe has decided", "Switch back to Sam to see the answer.", "Continue as Sam", "band-next") : "");
+    },
+    mount(root) {
+      showDecision(root, S.a.decision);
+      if (S.a.decided) { root.querySelector("#band-next").addEventListener("click", () => go("A6")); return; }
+      mountDecision(root);
+    },
+    ring: () => S.a.decided ? "#band-next" : "#decide",
+    guide: () => {
+      if (S.a.decided) return { next: "Switch back to Sam", why: "The decision is made. See what Sam is told.", action: ["Continue as Sam", () => go("A6")] };
+      // After the first ending, the guide names the answer picked for the visitor.
+      if (!DATA.stories.A.endings.some(e => S.seen.has(e)))
+        return { next: "Choose an answer, then press the button", why: "All three answers work. “Approve with less” is picked for you. You can come back and try the others." };
+      const d = S.a.decision;
+      return d === "decline"
+        ? { next: "Choose “Decline”, write a reason, then press the button", why: "This answer is picked for you because you haven't seen it yet." }
+        : { next: `Choose “${DECISIONS[d].name}”, then press the button`, why: "This answer is picked for you because you haven't seen it yet." };
+    }
+  },
+
+  A6: {
+    person: "sam",
+    enter: () => S.seen.add(S.a.decision),
+    html: () => {
+      const st = S.a, note = st.notes[st.decision].trim();
+      const quote = note ? `<p class="note"><strong>Chloe:</strong> "${esc(note)}"</p>` : "";
+      let body;
+      if (st.decision === "less") {
+        body = `<div class="stack" style="gap:6px" data-t="message"><h2>Your key is ready, with less access than you asked for</h2><p>Write to the mobile app repository · ${word("medium")}</p></div>` +
+          key({ ...K.waiting, who: "SW", id: "a6-key" }) +
+          facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose], ["Ends", "23 June 2027. We'll ask you 14 and 3 days before."]]) + quote +
+          `<div class="actions"><button type="button" class="btn" data-go="A7" data-ring>View key</button>` +
+          `<span>Not enough? <button type="button" class="link" data-go="A2">Ask for more</button></span></div>`;
+      } else if (st.decision === "asked") {
+        body = `<div class="stack" style="gap:6px" data-t="message"><h2>Your key is ready</h2><p>Admin rights on every repository · ${word("high")}</p></div>` +
+          key({ ...K.waiting, who: "SW", id: "a6-key" }) +
+          facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose], ["Ends", "22 January 2027. Chloe must decide again to extend it."]]) +
+          `<p>Security has been told and can pause this key.</p>` + quote +
+          `<div class="actions"><button type="button" class="btn" data-go="A7" data-ring>View key</button></div>`;
+      } else {
+        body = `<div class="stack" style="gap:10px" data-t="message"><h2>Your request for wider access was declined</h2>${quote}</div><p>Your starter key still works.</p>` +
+          key({ ...K.starter, who: "SW" }) +
+          facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose], ["Ends", "6 January 2027, unless kept"]]) +
+          `<div class="actions"><button type="button" class="btn btn-out" data-go="A2">Change my request</button></div>`;
+      }
+      return chat({ channels: ["# deploys", "# platform"], day: A.day, msgs: appMsg(A.decided, body) }) +
+        (st.decision === "decline" ? finishHTML("A") : "");
+    },
+    mount(root) {
+      const el = root.querySelector("#a6-key");
+      if (el) animateKey(el, { ...(S.a.decision === "less" ? K.less : K.asked), who: "SW" });
+      if (S.a.decision === "decline") mountFinish(root, "A");
+    },
+    ring: () => S.a.decision === "decline" ? finishRing("A") : null,
+    guide: () => S.a.decision === "decline"
+      ? { next: "Try another answer from Chloe", why: "Sam still has the starter key, and knows what to try instead.", expect: "Try another answer from Chloe" }
+      : { next: "Press “View key”", why: "Sam gets the answer first, then the reason." }
+  },
+
+  A7: {
+    person: "sam",
+    html: () => {
+      const st = S.a, asked = st.decision === "asked", k = asked ? K.asked : K.less, off = st.keyOff;
+      const lv = asked ? "high" : "medium";
+      return `<div class="two"><section class="card">` +
+        phead("code", A.usedBy, `${word(lv)} ${asked ? "Admin rights on every repository" : "Write to the mobile app repository"}`,
+          `<span id="a7-status" aria-live="polite">${off ? status("Turned off", "off") : status("Active")}</span>`) +
+        `<div class="note" style="padding:20px 20px 12px">${scale(true)}${key({ ...(off ? offKey(k, A.today) : k), who: "SW", id: "a7-key" })}</div>` +
+        `<div class="kv" data-t="facts">${facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose],
+          ["Ends", `<span id="a7-ends">${off ? "Turned off on 23 December 2026" : k.date}</span>`]])}</div>` +
+        (off ? "" : `<div id="a7-actions"><hr><div class="actions"><button type="button" class="btn btn-danger" id="turn-off" data-t="turnoff">Turn off this key</button>` +
+          `<button type="button" class="link" id="report-leak">Report a leak</button></div></div>`) +
+        `</section><section class="card"><h2 style="margin-bottom:12px">Who can act</h2>${facts([
+          ["Can do", asked ? "Admin rights on every repository (High)" : "Write to the mobile app repository (Medium)"],
+          ["Can turn off", "Sam Whitaker, Chloe Martin, or security"], ["Approved by", "Chloe Martin, 23 December 2026"]])}</section></div>` +
+        finishHTML("A") +
+        `<dialog id="dlg-off" aria-labelledby="dlg-off-t"><h2 id="dlg-off-t">Turn off this key?</h2><p>The release script for the mobile app will stop working.</p>` +
+          `<div class="actions"><button type="button" class="btn" id="dlg-off-yes">Turn off</button><button type="button" class="btn btn-out" id="dlg-off-no">Keep it on</button></div></dialog>` +
+        `<dialog id="dlg-leak" aria-labelledby="dlg-leak-t"><h2 id="dlg-leak-t">Report a leak?</h2><p>The key is turned off at once, and Chloe and security are told.</p>` +
+          `<div class="actions"><button type="button" class="btn" id="dlg-leak-yes">Turn off and report</button><button type="button" class="btn btn-out" id="dlg-leak-no">Cancel</button></div></dialog>`;
+    },
+    mount(root) {
+      mountFinish(root, "A");
+      if (S.a.keyOff) return;
+      const offDlg = root.querySelector("#dlg-off"), leakDlg = root.querySelector("#dlg-leak");
+      root.querySelector("#turn-off").addEventListener("click", () => offDlg.showModal());
+      root.querySelector("#report-leak").addEventListener("click", () => leakDlg.showModal());
+      root.querySelector("#dlg-off-no").addEventListener("click", () => offDlg.close());
+      root.querySelector("#dlg-leak-no").addEventListener("click", () => leakDlg.close());
+      const turnOff = dlg => {
+        dlg.close();
+        S.a.keyOff = true;
+        const k = S.a.decision === "asked" ? K.asked : K.less;
+        updateKey(root.querySelector("#a7-key"), { ...offKey(k, A.today), who: "SW" });
+        root.querySelector("#a7-status").innerHTML = status("Turned off", "off");
+        root.querySelector("#a7-ends").textContent = "Turned off on 23 December 2026";
+        root.querySelector("#a7-actions").remove();
+        decorate();
+        root.querySelector("h1").focus();
+      };
+      root.querySelector("#dlg-off-yes").addEventListener("click", () => turnOff(offDlg));
+      root.querySelector("#dlg-leak-yes").addEventListener("click", () => turnOff(leakDlg));
+    },
+    ring: () => S.a.keyOff ? finishRing("A") : "#turn-off",
+    guide: () => S.a.keyOff
+      ? { next: "Try another answer from Chloe", why: "The key is off. Try another answer from Chloe, or the other story.", expect: "Try another answer from Chloe" }
+      : { next: "Try “Turn off this key”", why: "It ends the key safely. Or try another answer from Chloe." }
+  },
+
+  B1: {
+    person: "nadia",
+    html: () => `<div class="two"><section class="card"><h1 class="sr" tabindex="-1">Ask for a key</h1>` +
+      sentenceHTML("sentence") +
+      `<fieldset class="similar" data-t="similar"><legend>A similar key exists</legend>` +
+        `<p>K-003 shows sales numbers to the sales team. Owner: Priya Nair.</p>` +
+        `<label class="radio"><input type="radio" name="similar" value="same"> It's the same job. Ask Priya to share it</label>` +
+        `<label class="radio"><input type="radio" name="similar" value="different"> It's a different job. I need my own key</label></fieldset>` +
+      `<div class="acc-title"><h2>How much access?</h2></div>` +
+      `<div class="opt scale-row"><span class="small quiet">Not to scale</span>${scale()}</div>` +
+      `<div class="opt low on opt-static"><span class="t"><span></span><span><b>Starter</b><small class="quiet">${B.access}. Ends in 14 days unless kept.</small><br>${word("low")}</span></span>${key({ ...K.starter, who: "NH" })}</div>` +
+      `<p class="outcome">You'll get a starter key in minutes. Nobody needs to approve it. It can't see customer records.</p>` +
+      `<div class="go" id="send-area"></div></section>` +
+      `<aside class="stack"><section class="card"><h2 style="margin-bottom:14px">When you send this</h2>${timeline(WHEN.starter)}</section>` +
+      `<section class="card"><h2 style="margin-bottom:10px">Filled in for you</h2>${facts([["Owner", "Nadia Haddad"], ["Manager", B.manager]])}</section></aside></div>`,
+    mount(root) {
+      const st = S.b;
+      mountSentence(root, st, () => updateB1(root));
+      root.querySelectorAll('input[name="similar"]').forEach(r => {
+        r.checked = r.value === st.similar;
+        r.addEventListener("change", () => { st.similar = r.value; updateB1(root); });
+      });
+      updateB1(root, true);
+    },
+    guide: () => {
+      if (S.b.tool !== B.tool) return { next: "Press “Choose the CRM”", why: "This story follows the CRM." };
+      if (S.b.similar === "same") return { next: "Press “Choose a different job”", why: "This story follows a different job." };
+      return { next: "Press “Get starter key”", why: "You are now Nadia, a sales analyst. This request is small, so nobody has to approve it." };
+    }
+  },
+
+  B2: {
+    person: "nadia",
+    html: () => `<div class="two"><section class="card">` +
+      phead("crm", "Your starter key is ready", "It took 3 minutes. Nobody had to approve it.") +
+      `<div class="note" data-t="small" style="padding:20px 20px 12px">${scale(true)}${key({ ...K.starter, who: "NH" })}</div>` +
+      `<p style="margin:14px 0 20px">${word("low")} Read sales totals by region. Delivered securely.</p>` +
+      facts([["Owner", "Nadia Haddad"], ["Purpose", B.purpose], ["Ends", "6 January 2027, unless kept"]]) + `</section>` +
+      `<section class="card" data-t="life"><h2 style="margin-bottom:14px">This key's life</h2>${timeline([
+        ["done", "Today, 10:00", "Nadia asked for a key"], ["done", "Today, 10:03", "Starter key ready"],
+        ["", "2 January 2027", "We ask if it is still needed"], ["", "6 January 2027", "It stops working, unless Nadia keeps it"]])}</section></div>` +
+      band("Prototype: nothing else happens until day 10", "Skip ahead to see the question Nadia gets on 2 January.", "Skip to day 10", "band-next"),
+    mount(root) { root.querySelector("#band-next").addEventListener("click", () => go("B3")); },
+    ring: "#band-next",
+    guide: () => ({ next: "Skip ahead to 2 January", why: "Nadia uses the key for 10 days. Then the system asks if it is still needed.",
+                    action: ["Skip to day 10", () => go("B3")] })
+  },
+
+  B3: {
+    person: "nadia",
+    html: () => chat({ channels: ["# general"], day: B.day, msgs:
+      appMsg(B.day10, `<div class="stack" data-t="question"><h2>Still need your key for the regional sales dashboard?</h2>` +
+        `<p>It was used on each of the last 10 days. It stops working on 6 January unless you keep it.</p>` +
+        `<label><strong>What would break without it?</strong><input id="f-breaks" class="field" type="text" autocomplete="off"></label></div>` +
+        `<div class="keybox" data-t="dots">${key({ ...K.starter, who: "NH", id: "b3-key", dots: 10, preview: true, label: "Low access until 6 January 2027. Used on 10 of 10 days" })}` +
+        `<p class="small quiet">Used on 10 of 10 days</p></div>` +
+        `<div class="actions"><button type="button" class="btn" id="keep">Keep for 6 months</button><button type="button" class="btn btn-out" id="end">Turn it off</button></div>`) }),
+    mount(root) {
+      const k = root.querySelector("#b3-key"), breaks = root.querySelector("#f-breaks");
+      breaks.value = S.b.breaks;
+      breaks.addEventListener("input", () => { S.b.breaks = breaks.value; });
+      const keep = root.querySelector("#keep"), prev = root.querySelector(".preview");
+      ["mouseenter", "focus"].forEach(ev => keep.addEventListener(ev, () => prev.classList.add("on")));
+      ["mouseleave", "blur"].forEach(ev => keep.addEventListener(ev, () => prev.classList.remove("on")));
+      keep.addEventListener("click", () => { S.b.result = "keep"; go("B4"); });
+      root.querySelector("#end").addEventListener("click", () => { S.b.result = "off"; go("B4"); });
+    },
+    ring: () => (!S.seen.has("keep") || S.seen.has("off")) ? "#keep" : "#end",
+    guide: () => ({ next: "Choose “Keep for 6 months” or “Turn it off”", why: "Both work. Point at “Keep” to preview the longer key." })
+  },
+
+  B4: {
+    person: "nadia",
+    enter: () => S.seen.add(S.b.result),
+    html: () => {
+      const kept = S.b.result === "keep";
+      return `<section class="card">` +
+        phead("crm", kept ? "Kept until 2 July 2027." : "Turned off.",
+          kept ? "We'll ask you 14 and 3 days before." : "The regional sales dashboard can no longer read sales totals.",
+          kept ? status("Kept") : status("Turned off", "off")) +
+        `<div class="note" data-t="key" style="padding:28px 24px 20px">${scale(true)}${key({ ...K.starter, who: "NH", id: "b4-key" })}` +
+        `<p style="margin-top:6px">${word("low")} Read sales totals by region</p></div>` +
+        `<div class="kv">${facts([["Owner", "Nadia Haddad"], ["Purpose", B.purpose], ["Ends", kept ? "2 July 2027" : "Turned off on 2 January 2027"]])}</div></section>` +
+        finishHTML("B");
+    },
+    mount(root) {
+      animateKey(root.querySelector("#b4-key"), { ...(S.b.result === "keep" ? K.kept : offKey(K.starter, B.day10)), who: "NH" });
+      mountFinish(root, "B");
+    },
+    ring: () => finishRing("B"),
+    guide: () => ({ next: "Try the other answer", why: "You have seen how a key earns its place, or ends.", expect: "Try the other answer" })
+  }
+};
+
+/* ===== Screen parts ===== */
+function accessOpt(value, name, sub, k) {
+  return `<label class="opt ${k.level}" data-opt="${value}"><span class="t"><input type="radio" name="access" value="${value}">` +
+    `<span><b>${name}</b><small class="quiet">${sub}</small><br>${word(k.level)}</span></span>${key({ ...k, who: "SW" })}</label>`;
+}
+
+function updateA2(root, first) {
+  const st = S.a;
+  root.querySelectorAll(".opt[data-opt]").forEach(o => o.classList.toggle("on", o.dataset.opt === st.access));
+  root.querySelector("#reason-field").hidden = st.access === "starter";
+  if (st.access === "starter") root.querySelector("#err-reason").hidden = true;
+  root.querySelector("#when").innerHTML = timeline(WHEN[st.access]);
+  const area = root.querySelector("#send-area");
+  if (st.tool !== A.tool) {
+    area.innerHTML = protoNote("This story follows the code repository", "Choose the code repository");
+    area.querySelector("#fix").addEventListener("click", () => { const t = root.querySelector("#f-tool"); t.value = A.tool; t.dispatchEvent(new Event("change")); t.focus(); });
+  } else if (st.access !== "admin") {
+    area.innerHTML = protoNote("This story follows the admin rights request", "Choose admin rights");
+    area.querySelector("#fix").addEventListener("click", () => { const r = root.querySelector('input[name="access"][value="admin"]'); r.checked = true; r.dispatchEvent(new Event("change")); r.focus(); });
+  } else {
+    area.innerHTML = '<button type="button" class="btn" id="send" data-t="send">Send request</button>';
+    area.querySelector("#send").addEventListener("click", () => {
+      if (!usesOk(root, st)) return;
+      if (!st.reason.trim()) {
+        const r = root.querySelector("#f-reason");
+        root.querySelector("#err-reason").hidden = false; r.setAttribute("aria-invalid", "true"); r.focus();
+        return;
+      }
+      // A new request starts a new decision.
+      Object.assign(st, { decision: "less", notes: { less: A.note, asked: "", decline: "" }, decided: false, keyOff: false });
+      go("A3");
+    });
+  }
+  if (!first) decorate();
+}
+SCREENS.A2.ring = () => S.a.tool !== A.tool || S.a.access !== "admin" ? "#fix" : "#send";
+
+function updateB1(root, first) {
+  const st = S.b, area = root.querySelector("#send-area");
+  if (st.tool !== B.tool) {
+    area.innerHTML = protoNote("This story follows the CRM", "Choose the CRM");
+    area.querySelector("#fix").addEventListener("click", () => { const t = root.querySelector("#f-tool"); t.value = B.tool; t.dispatchEvent(new Event("change")); t.focus(); });
+  } else if (st.similar === "same") {
+    area.innerHTML = protoNote("This story follows a different job", "Choose a different job");
+    area.querySelector("#fix").addEventListener("click", () => { const r = root.querySelector('input[name="similar"][value="different"]'); r.checked = true; r.dispatchEvent(new Event("change")); r.focus(); });
+  } else {
+    area.innerHTML = '<button type="button" class="btn" id="get" data-t="get">Get starter key</button>';
+    area.querySelector("#get").addEventListener("click", () => { if (!usesOk(root, st)) return; st.result = null; go("B2"); });
+  }
+  if (!first) decorate();
+}
+SCREENS.B1.ring = () => S.b.tool !== B.tool || S.b.similar === "same" ? "#fix" : "#get";
+
+function decisionHTML() {
+  const st = S.a;
+  if (st.decided) return `<h2>Your decision</h2><p class="done-line" id="done" tabindex="-1">${DECISIONS[st.decision].done} at ${A.decided}. Sam has been told.</p>`;
+  return `<fieldset class="stack" style="gap:8px"><legend style="margin-bottom:8px"><h2>Your decision</h2></legend>` +
+    Object.entries(DECISIONS).map(([k, d]) =>
+      `<label class="choice" data-choice="${k}"><input type="radio" name="decision" value="${k}"><span><b>${d.name}</b><small class="quiet">${d.desc}</small></span></label>`).join("") +
+    `</fieldset>` +
+    `<label><strong id="note-label">Note to Sam</strong><textarea id="f-note" class="field" rows="3" aria-describedby="err-note"></textarea></label>` +
+    `<p class="err" id="err-note" hidden style="margin-top:-8px">Tell Sam why, so the next request can be right.</p>` +
+    `<p class="warn" id="warn" hidden>This key can change or delete every repository. It ends after 30 days and needs a fresh decision.</p>` +
+    `<div class="decide-go"><button type="button" class="btn" id="decide"></button></div>`;
+}
+
+function showDecision(root, dec) {
+  const set = (name, show, on) => {
+    const c = root.querySelector(`[data-show="${name}"]`);
+    c.hidden = !show; c.classList.toggle("on", on);
+    c.querySelector(".key").classList.toggle("faded", !on);
+  };
+  set("asked", true, dec === "asked");
+  set("less", true, dec === "less");
+  set("starter", dec === "decline", dec === "decline");
+}
+
+function mountDecision(root) {
+  const st = S.a, note = root.querySelector("#f-note"), err = root.querySelector("#err-note");
+  const sync = () => {
+    const d = st.decision;
+    note.value = st.notes[d];
+    root.querySelector("#note-label").textContent = d === "decline" ? "Reason, and what to try instead" : "Note to Sam";
+    d === "decline" ? note.setAttribute("required", "") : note.removeAttribute("required");
+    root.querySelector("#warn").hidden = d !== "asked";
+    root.querySelector("#decide").textContent = DECISIONS[d].button;
+    root.querySelectorAll(".choice").forEach(c => c.classList.toggle("on", c.dataset.choice === d));
+    err.hidden = true; note.removeAttribute("aria-invalid");
+    showDecision(root, d);
+  };
+  root.querySelectorAll('input[name="decision"]').forEach(r => {
+    r.checked = r.value === st.decision;
+    r.addEventListener("change", () => { st.decision = r.value; sync(); });
+  });
+  note.addEventListener("input", () => {
+    st.notes[st.decision] = note.value;
+    if (note.value.trim()) { err.hidden = true; note.removeAttribute("aria-invalid"); }
+  });
+  root.querySelector("#decide").addEventListener("click", () => {
+    if (st.decision === "decline" && !st.notes.decline.trim()) {
+      err.hidden = false; note.setAttribute("aria-invalid", "true"); note.focus();
+      return;
+    }
+    st.decided = true;
+    render({ focus: "#done" });
+  });
+  sync();
+}
+
+/* ===== Finish panel (UI.md 3.6) ===== */
+const SOLVES = [
+  ["Nobody knows what most keys are for", "Three questions, answered before the key exists"],
+  ["Nobody is responsible for them", "Every key carries its owner's name"],
+  ["The last IT process took 5 days", "A starter key in minutes, and one person for anything more"],
+  ["Keys can do more than they need", "“Approve with less”"],
+  ["Keys work until someone turns them off", "Every key has an end date"],
+  ["It took three days to trace a leaked key", "One page shows what a key can do and who can turn it off"]
+];
+const HITS = { A: [0, 1, 2, 3, 4, 5], B: [0, 1, 2, 4] };
+const allSeen = () => S.seen.size === 5;
+function finishHTML(story) {
+  const sam = story === "A";
+  return `<section class="finish" aria-labelledby="fin-t"><span class="guide-tag">Prototype guide</span>` +
+    `<h2 id="fin-t">You've finished ${sam ? "Sam's" : "Nadia's"} story</h2><h3>How this solves Kestrel's problem</h3>` +
+    `<ul class="solves"><li class="head" aria-hidden="true"><span>Kestrel's problem</span><span>What you just saw</span></li>` +
+    SOLVES.map(([p, s], i) => {
+      const hit = HITS[story].includes(i);
+      return `<li class="${hit ? "hit" : ""}"><b>${p}</b><span>${s}${hit ? '<span class="sr"> (shown in this story)</span>' : '<span class="sr"> (not in this story)</span>'}</span></li>`;
+    }).join("") + `</ul>` +
+    `<div class="actions"><button type="button" class="btn" id="fin-retry">${sam ? "Try another answer from Chloe" : "Try the other answer"}</button>` +
+    `<button type="button" class="btn btn-out" id="fin-other">${sam ? "Go to Nadia's story" : "Go to Sam's story"}</button></div>` +
+    (allSeen() ? `<p class="all-seen">You've seen all 5 endings.</p>` : "") + `</section>`;
+}
+function mountFinish(root, story) {
+  root.querySelector("#fin-retry").addEventListener("click", () => {
+    if (story === "A") {
+      // Pick an answer not seen yet, so following the ring leads to a new ending.
+      const next = DATA.stories.A.endings.find(e => !S.seen.has(e)) || "less";
+      Object.assign(S.a, { decision: next, notes: { less: A.note, asked: "", decline: "" }, decided: false, keyOff: false });
+      go("A5");
+    }
+    else { S.b.result = null; go("B3"); }
+  });
+  root.querySelector("#fin-other").addEventListener("click", () => startStory(story === "A" ? "B" : "A"));
+}
+// The ring goes on an ending not yet seen.
+function finishRing(story) {
+  const mine = DATA.stories[story].endings;
+  return mine.some(e => !S.seen.has(e)) ? "#fin-retry" : "#fin-other";
+}
+
+/* ===== Start screen ===== */
+function startHTML() {
+  const samDone = DATA.stories.A.endings.every(e => S.seen.has(e));
+  const nadiaDone = DATA.stories.B.endings.every(e => S.seen.has(e));
+  const ringNadia = samDone && !nadiaDone;
+  return `<main class="start"><div class="brand" style="margin-bottom:36px">${icon.key}Kestrel Keys</div>` +
+    `<h1 tabindex="-1">Start with a small key. Earn the rest.</h1>` +
+    `<p class="lead">Kestrel has about 600 API keys, and for most of them nobody knows what they are for or who owns them. Here is a better way to ask for a key, approve it and turn it off.</p>` +
+    `<div class="stories">` +
+    `<section class="card story"><div class="person">${face("sam")}${face("chloe")}<div><strong>Story 1. Sam asks for too much</strong><br><small class="quiet">7 steps, about 2 minutes</small></div></div>` +
+      `<h2>An engineer wants admin rights on every repository. What should the admin do?</h2><div>${scale()}${key({ ...K.asked, who: "SW" })}</div>` +
+      `<p class="quiet">Look for: Sam can start work before anyone approves, and Chloe can approve with less.</p>` +
+      `<button type="button" class="btn${ringNadia ? "" : " click-next"}" data-start="A">Start with Sam</button></section>` +
+    `<section class="card story"><div class="person">${face("nadia")}<div><strong>Story 2. Nadia earns a longer key</strong><br><small class="quiet">4 steps, about 1 minute</small></div></div>` +
+      `<h2>An analyst gets a small key in minutes. Ten days later, does it get to stay?</h2><div>${scale()}${key({ ...K.starter, who: "NH" })}</div>` +
+      `<p class="quiet">Look for: nobody approves it, and it ends by itself unless Nadia keeps it.</p>` +
+      `<button type="button" class="btn${ringNadia ? " click-next" : ""}" data-start="B">Start with Nadia</button></section></div>` +
+    `<div class="how"><div><strong><span class="swatch"></span>Follow the tips</strong><p class="quiet">A black ring marks what to press, and tips say which problem each part fixes. Press any <span class="i" aria-hidden="true" style="position:static;display:inline-grid;vertical-align:middle">i</span> to read more.</p></div>` +
+    `<div><strong>Read the key</strong><p class="quiet">Longer means it lasts longer. Thicker means it can do more. The initials show who owns it.</p></div>` +
+    `<div><strong>Try every ending</strong><p class="quiet">There are 5: three answers from Chloe and two from Nadia. The guide counts them.</p></div></div>` +
+    (allSeen() ? `<p class="all-seen">You've seen all 5 endings.</p>` : "") + `</main>`;
+}
+
+/* ===== Guide panel ===== */
+const footHTML = () =>
+  `<button type="button" class="js-tips">${S.tipsOn ? "Hide tips" : "Show tips"}</button>` +
+  `<small>Endings seen: ${S.seen.size} of 5</small>` +
+  `<div class="pair"><button type="button" class="js-restart">Restart</button><button type="button" class="js-all">All stories</button></div>`;
+
+function renderGuide() {
+  const sc = SCREENS[S.screen], story = DATA.stories[S.story], P = DATA.people[sc.person];
+  const n = story.screens.indexOf(S.screen) + 1;
+  const g = sc.guide();
+  const ring = $(".click-next");
+  const ringLabel = ring ? ring.textContent.trim() : "";
+  // If the ring has moved to another button (for example, an ending already seen), say that button.
+  const next = g.expect && ringLabel && ringLabel !== g.expect ? `Press “${ringLabel}”` : g.next;
+  $(".guide").innerHTML =
+    `<div><div class="guide-tag">Prototype guide</div><h2>${story.title}</h2></div>` +
+    `<div class="playing">${face(sc.person)}<div><small>You are playing</small><strong>${P.name}</strong><small>${P.role}</small></div></div>` +
+    `<div class="next" aria-live="polite"><small>Do this next</small><b>${next}</b><p class="small">${g.why}</p>${g.action ? `<button type="button" id="g-act">${g.action[0]}</button>` : ""}</div>` +
+    `<ol class="steps">${story.steps.map((s, i) => i < n - 1
+      ? `<li class="done"><button type="button" data-step="${story.screens[i]}"><i>${i + 1}</i>${s}</button></li>`
+      : `<li class="${i === n - 1 ? "now" : ""}"${i === n - 1 ? ' aria-current="step"' : ""}><i>${i + 1}</i>${s}</li>`).join("")}</ol>` +
+    `<div class="guide-foot">${footHTML()}</div>`;
+  if (g.action) $("#g-act").addEventListener("click", g.action[1]);
+  $(".guide").querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => go(b.dataset.step)));
+  const pf = $(".phone-foot");
+  if (pf) pf.innerHTML = footHTML();
+}
+
+/* ===== The guide layer: ring, guide panel, tips ===== */
+function setRing(el) {
+  document.querySelectorAll(".click-next").forEach(b => b.classList.remove("click-next"));
+  if (el) el.classList.add("click-next");
+}
+
+function decorate() {
+  if (S.screen === "start") return;
+  const sc = SCREENS[S.screen];
+  const sel = typeof sc.ring === "function" ? sc.ring() : sc.ring;
+  setRing(sel ? $("#main " + sel) : $("#main [data-ring]"));
+  renderGuide();
+  tips();
+}
+
+/* ===== Tips (adapted from look.html) ===== */
+let tipList = [];
+function clearTips() {
+  document.querySelectorAll(".tip, button.i").forEach(e => e.remove());
+  document.querySelectorAll(".pointed").forEach(e => e.classList.remove("pointed"));
+  document.querySelectorAll(".has-tip").forEach(e => e.classList.remove("has-tip"));
+  const m = $("#main"); if (m) m.style.removeProperty("padding-bottom");
+}
+function tips(opts = {}) {
+  document.body.classList.toggle("no-tips", !S.tipsOn);
+  clearTips();
+  if (!S.tipsOn || S.screen === "start") return;
+  // Skip tips whose target is not on the page right now (for example, after a key is turned off).
+  tipList = (TIPS[S.screen] || []).filter(t => $(`#main [data-t="${t[0]}"]`));
+  tipList.forEach((t, n) => {
+    const el = $(`#main [data-t="${t[0]}"]`);
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "i"; b.textContent = "i"; b.dataset.tip = n;
+    b.setAttribute("aria-label", "What is this? " + t[1]);
+    b.addEventListener("click", e => { e.preventDefault(); S.openTip = n; tips({ focusTip: true }); });
+    if (el.matches("button")) {
+      el.parentNode.classList.add("has-tip");
+      b.style.cssText = "position:relative;right:auto;top:auto;margin-left:14px;flex:none";
+      el.after(b);
+    } else {
+      if (getComputedStyle(el).position === "static") el.classList.add("has-tip");
+      el.append(b);
+    }
+  });
+  if (S.openTip < 0 || S.openTip >= tipList.length) { S.openTip = -1; return; }
+  const n = S.openTip, t = tipList[n], el = $(`#main [data-t="${t[0]}"]`), last = n === tipList.length - 1;
+  el.classList.add("pointed");
+  const d = document.createElement("div");
+  d.className = "tip"; d.setAttribute("role", "dialog"); d.setAttribute("aria-label", t[1]); d.tabIndex = -1;
+  d.innerHTML = `<small>Tip ${n + 1} of ${tipList.length}</small><h3>${t[1]}</h3><p>${t[2]}</p>` +
+    (t[3] ? `<p class="fix"><strong>Problem it fixes:</strong> ${t[3]}</p>` : "") +
+    `<div class="row"><button type="button" data-off>Hide all tips</button><button type="button" class="main" data-n>${last ? "Got it" : "Next tip"}</button></div>`;
+  document.body.append(d);
+  placeTip(d, el, opts);
+  d.querySelector("[data-off]").addEventListener("click", () => { S.tipsOn = false; S.openTip = -1; decorate(); focusRing(); });
+  d.querySelector("[data-n]").addEventListener("click", () => {
+    S.openTip = last ? -1 : n + 1;
+    tips({ focusTip: !last });
+    if (last) focusRing();
+  });
+  if (opts.focusTip) d.focus({ preventScroll: true });
+}
+function focusRing() { const r = $(".click-next"); if (r) r.focus({ preventScroll: true }); }
+const overlap = (a, b) => a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+
+// The next button, with a margin, so a tip keeps clear of it.
+function ringArea(el) {
+  const ring = $(".click-next");
+  if (!ring || ring === el || el.contains(ring)) return null;
+  const r = ring.getBoundingClientRect();
+  return { left: r.left - 12, right: r.right + 12, top: r.top - 12, bottom: r.bottom + 12 };
+}
+
+function placeTip(d, el, opts) {
+  if (innerWidth <= 900) {
+    // Phone: the tip sits at the bottom, and the start of its target stays visible above it.
+    d.classList.add("phone");
+    const H = d.offsetHeight;
+    // Room below the content, so anything under the tip can still be scrolled above it.
+    $("#main").style.paddingBottom = H + 40 + "px";
+    const bar = $(".guide").getBoundingClientRect().bottom;
+    const docTop = scrollY + el.getBoundingClientRect().top;
+    const maxScroll = document.documentElement.scrollHeight - innerHeight;
+    if (!opts.noScroll) window.scrollTo(0, docTop - bar - 12);
+    const tipTop = innerHeight - H - 10;
+    const atEnd = el.getBoundingClientRect().top + 24 > tipTop;
+    const r = ringArea(el);
+    const blocksRing = r && r.bottom > tipTop && r.top < innerHeight;
+    if (!atEnd && !blocksRing) return;
+    // The target is at the very end, or the bottom tip would hide the next button:
+    // put the tip at the top and scroll so the target starts just below it, when the page allows.
+    const want = docTop - (bar + 10 + H + 12);
+    const up = top => { d.classList.add("up"); d.style.top = top + "px"; d.style.bottom = "auto"; };
+    if (atEnd || (want >= 0 && want <= maxScroll)) {
+      if (!opts.noScroll && !atEnd) window.scrollTo(0, want);
+      up(bar + 10);
+      return;
+    }
+    // Neither fits: sit just under the target's first line, above the next button, if there is room.
+    const below = Math.max(bar + 10, el.getBoundingClientRect().top + 48);
+    if (below + H <= r.top) up(below);
+    return;
+  }
+  if (!opts.noScroll) el.scrollIntoView({ block: "nearest" });
+  // A button target counts together with its info icon, so the tip hides neither.
+  const parts = [el, ...(el.matches("button") ? [el.nextElementSibling] : [])]
+    .filter(p => p && (p === el || p.matches(".i"))).map(p => p.getBoundingClientRect());
+  const q = parts.reduce((u, p) => ({ left: Math.min(u.left, p.left), right: Math.max(u.right, p.right), top: Math.min(u.top, p.top), bottom: Math.max(u.bottom, p.bottom) }));
+  q.height = q.bottom - q.top;
+  const W = d.offsetWidth, H = d.offsetHeight, G = 22;
+  const edge = $(".guide").getBoundingClientRect().right;
+  const r = ringArea(el);
+  const anchor = q.top + Math.min(q.height / 2, 40);
+  const clampY = y => Math.max(12, Math.min(y, innerHeight - H - 12));
+  const clampX = x => Math.max(edge + 12, Math.min(x, innerWidth - W - 16));
+  // Beside the target first, so the box never covers what it explains. Above or below only if neither side fits.
+  // Above and below can slide sideways, so the box can also stay clear of the next button.
+  const xs = [clampX(q.left + 20), clampX(q.right - W), innerWidth - W - 16, edge + 12];
+  const cands = [
+    ["right", q.right + G, clampY(anchor - 40), q.right + G + W + 12 <= innerWidth],
+    ["left", q.left - G - W, clampY(anchor - 40), q.left - G - W >= edge + 12],
+    ...xs.map(x => ["below", x, q.bottom + G, q.bottom + G + H <= innerHeight - 8]),
+    ...xs.map(x => ["above", x, q.top - H - G, q.top - H - G >= 8])
+  ].map(([side, x, y, fits]) => ({ side, x, y, fits, box: { left: x, right: x + W, top: y, bottom: y + H } }));
+  const ok = c => c.fits && !overlap(c.box, q) && !overlap(c.box, r);
+  const pick = cands.find(ok) || cands.find(c => c.fits && !overlap(c.box, q)) || cands[2];
+  d.classList.add(pick.side);
+  d.style.left = pick.x + "px";
+  d.style.top = scrollY + pick.y + "px";
+  d.style.setProperty("--ay", Math.max(14, Math.min(anchor - pick.y - 8, H - 34)) + "px");
+  d.style.setProperty("--ax", Math.max(14, Math.min(q.left + 28 - pick.x, W - 34)) + "px");
+}
+
+addEventListener("keydown", e => {
+  if (e.key !== "Escape" || S.openTip < 0 || document.querySelector("dialog[open]")) return;
+  const n = S.openTip;
+  S.openTip = -1;
+  tips({ noScroll: true });
+  const icon = document.querySelector(`button.i[data-tip="${n}"]`);
+  if (icon) icon.focus();
+});
+let resizeTimer;
+addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => { if (S.openTip >= 0) tips({ noScroll: true }); }, 150); });
+
+// Guide buttons that appear in both the side panel and the phone footer.
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.matches(".js-tips")) {
+    S.tipsOn = !S.tipsOn; S.openTip = S.tipsOn ? 0 : -1;
+    decorate();
+    const again = document.querySelector(b.closest(".phone-foot") ? ".phone-foot .js-tips" : ".guide .js-tips");
+    if (again) again.focus({ preventScroll: true });
+  } else if (b.matches(".js-restart")) startStory(S.story);
+  else if (b.matches(".js-all")) { S.screen = "start"; render(); }
+});
+
+/* ===== Rendering and navigation ===== */
+// Where the browser supports it, the swap between screens is animated (see the view-transition styles).
+function render(opts = {}) {
+  if (opts.initial || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return draw(opts);
+  document.startViewTransition(() => draw({ ...opts, vt: true }));
+}
+function draw(opts = {}) {
+  const app = $("#app");
+  clearTips();
+  document.querySelectorAll("body > .tip").forEach(t => t.remove());
+  if (S.screen === "start") {
+    document.body.classList.toggle("no-tips", !S.tipsOn);
+    app.innerHTML = startHTML();
+    app.querySelectorAll("[data-start]").forEach(b => b.addEventListener("click", () => startStory(b.dataset.start)));
+    window.scrollTo(0, 0);
+    if (!opts.initial) app.querySelector("h1").focus({ preventScroll: true });
+    return;
+  }
+  const sc = SCREENS[S.screen];
+  if (sc.enter) sc.enter();
+  app.innerHTML = `<div class="frame"><aside class="guide" aria-label="Prototype guide"></aside><div class="product">${topbar(sc.person)}` +
+    `<main class="page" id="main">${sc.html()}<div class="phone-foot" aria-label="Prototype controls"></div></main></div></div>`;
+  const main = $("#main");
+  main.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => go(b.dataset.go)));
+  if (sc.mount) sc.mount(main);
+  if (!opts.vt) main.classList.add("enter");
+  window.scrollTo(0, 0);
+  // The first tip opens by itself only the first time a screen is shown.
+  if (!S.tipSeen.has(S.screen)) { S.tipSeen.add(S.screen); S.openTip = S.tipsOn ? 0 : -1; } else S.openTip = -1;
+  const f = opts.focus ? $(opts.focus) : main.querySelector("h1");
+  if (f) f.focus({ preventScroll: true });
+  decorate();
+}
+
+function go(screen) { S.screen = screen; render(); }
+
+function startStory(story) {
+  S.story = story;
+  if (story === "A") { S.a = freshA(); S.screen = "A1"; } else { S.b = freshB(); S.screen = "B1"; }
+  render();
+}
+
+render({ initial: true });
+// Blanks are sized from the font, and tips are placed from the layout, so redo both once the fonts have loaded.
+document.fonts.ready.then(() => {
+  document.querySelectorAll(".blank").forEach(sizeBlank);
+  if (S.openTip >= 0) tips({ noScroll: true });
+});
+</script>
+</body>
+</html>
