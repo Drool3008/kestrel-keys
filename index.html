@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kestrel Keys</title>
+<meta name="description" content="A clickable prototype of a better way to ask for an API key, approve it and turn it off.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 34 34'%3E%3Crect width='34' height='34' rx='9' fill='%2318181B'/%3E%3Ccircle cx='11' cy='17' r='5' fill='none' stroke='%23fff' stroke-width='3'/%3E%3Cpath d='M16 17h13M28 17v5M23 17v4' stroke='%23fff' stroke-width='3' fill='none'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
 /* ===== From look.html ===== */
@@ -40,6 +43,8 @@ button{cursor:pointer}
 .playing{display:flex;gap:12px;align-items:center}
 .playing small{color:var(--ink-quiet);display:block}
 .next{background:var(--guide);color:var(--ink);border-radius:12px;padding:16px}
+.next-top{display:flex;justify-content:space-between;gap:8px}
+.you{display:none}
 .next b{display:block;font:700 18px/1.3 var(--title);margin:2px 0 6px}
 .next button{margin-top:12px;width:100%;min-height:42px;border:0;border-radius:8px;background:var(--ink);color:#fff;font-weight:600}
 .steps li{display:flex;gap:12px;padding:5px 0;color:var(--ink-quiet);position:relative}
@@ -55,6 +60,8 @@ button{cursor:pointer}
 /* 3. Black rings, tips and dashed boxes always mean the prototype is talking, never the product */
 .click-next{position:relative;box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--ink);animation:pulse 1.8s ease-in-out infinite}
 .skip{display:flex;gap:20px;align-items:center;justify-content:space-between;background:var(--guide-soft);border:2px dashed var(--ink);border-radius:12px;padding:16px 20px;margin-top:20px}
+.cue{display:inline-flex;align-items:center;background:var(--ink);color:#fff;font-weight:600;font-size:13px;border-radius:6px;padding:4px 10px;margin-left:18px}
+.no-tips .cue{display:none}
 @keyframes pulse{50%{box-shadow:0 0 0 6px var(--card),0 0 0 8px var(--ink)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
@@ -139,10 +146,11 @@ button{cursor:pointer}
 /* 9. Start */
 .start{max-width:1080px;margin:0 auto;padding:48px 32px}
 .start h1{font-size:46px;max-width:17ch}
-.start .lead{font-size:18px;max-width:60ch;margin:14px 0 28px}
+.start .lead{font-size:18px;max-width:60ch;margin:14px 0 10px}
+.start .stat{max-width:60ch;margin:0 0 28px;color:var(--quiet);font-weight:500}
 .stories{display:grid;grid-template-columns:1fr 1fr;gap:20px}
 .story{display:flex;flex-direction:column;gap:14px}
-.story .btn{align-self:flex-start;margin-top:auto}
+.story .actions{margin-top:auto}
 .how{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:28px;padding-top:24px;border-top:1px solid #D4D4D8}
 .swatch{display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--ink);border:2px solid var(--ink);vertical-align:-2px;margin-right:6px}
 
@@ -245,9 +253,11 @@ legend.acc-title+*{clear:both}
 .pnote{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:var(--guide-soft);border:2px dashed var(--ink);border-radius:12px;padding:12px 16px}
 .pnote .btn{min-height:42px}
 .actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}
+.actions .cue{margin-left:0}
 .done-line{font-weight:600;font-size:16px}
 .decide-go{display:flex;flex-direction:column;align-items:center;gap:10px}
 .decide-go .btn{align-self:stretch;margin:4px 4px 0}
+.decide-go .cue{margin:0}
 .warn{background:var(--high-bg);color:var(--high);font-weight:600;border-radius:10px;padding:10px 12px}
 .tagline{margin:4px 0 0}
 .kv{margin-top:20px}
@@ -285,6 +295,7 @@ dialog p{margin:8px 0 22px}
 @media (min-width:901px) and (max-width:1366px){.tip{width:300px}}
 .tip.phone{position:fixed;left:10px;right:10px;bottom:10px;width:auto}
 .tip.phone::before{display:none}
+.tip.phone.inpage{position:absolute}
 
 /* From look.html, phone */
 @media (max-width:900px){
@@ -295,6 +306,7 @@ dialog p{margin:8px 0 22px}
   .guide>*:not(.next){display:none}
   .next{padding:10px 14px}.next p{display:none}.next b{font-size:16px;margin:0}
   .next button{margin-top:8px;min-height:40px}
+  .you{display:inline;font-weight:600}
   .page,.start{padding:20px 14px}.top{padding:0 14px}.person small{display:none}
   .two,.stories,.how,.chat{grid-template-columns:minmax(0,1fr)}
   .cmp .head{align-items:start}
@@ -303,7 +315,7 @@ dialog p{margin:8px 0 22px}
   .opt{grid-template-columns:minmax(0,1fr);gap:4px}
   .scale,.key{grid-template-columns:40px minmax(0,1fr) 16px}
   .key{height:78px}.key .track{height:78px}.key .date{top:auto;bottom:-2px;left:0;transform:none}.track u{top:14px;bottom:26px}
-  .skip,.go{flex-direction:column;align-items:stretch;gap:14px}
+  .skip,.go{flex-direction:column;align-items:stretch;gap:14px}.cue{margin:0;justify-content:center}
   .phone-foot{display:grid;gap:10px;margin-top:24px;background:var(--ink);color:#fff;border-radius:16px;padding:16px}
   .phone-foot button{background:none;border:1px solid #52525B;border-radius:8px;color:#fff;min-height:40px;padding:0 12px}
   .phone-foot :focus-visible{outline-color:#fff}
@@ -374,7 +386,7 @@ const K = DATA.keys, A = DATA.a, B = DATA.b;
 // [target, feature name, what to do and what it does, problem it fixes]
 // Tips that only move the prototype along (send, switch person, skip ahead) have no problem line.
 const TIPS = {
-  A1: [["start", "Ask from chat", "Press “Request a key”. It opens a short request, already filled in for this story.", "The last IT process took 5 days, so people went around it. This starts where they already work."]],
+  A1: [["start", "Ask from chat", "Press “Request a key”. It opens a short request, already filled in for this story.", "The last IT process took 5 days. If this one is slow, people will go around it."]],
   A2: [["ask", "Three questions", "These three blanks are the questions: what will use the key, what job it does, and in which tool. Press a blank to change it.", "For most of the 600 keys, nobody knew the purpose. Here it is written down before the key exists."],
        ["access", "More power, shorter life", "Pick how much access the job needs. A thick key can do more, so it ends sooner. Leave “Admin rights” selected for this story.", "Half the sample keys with a known purpose had more access than they needed."],
        ["when", "You know who and when", "This changes with your choice. It names the person who decides and the time they must answer by.", "Slow, unclear waits push people to make a personal key in two minutes."],
@@ -382,7 +394,7 @@ const TIPS = {
   A3: [["both", "Start small", "The solid key works now. The dashed one is only a request, and gives no access yet.", "A safe key in minutes gives people no reason to go around the process."],
        ["track", "One place to see progress", "Nothing to press here. It shows what is done and what is still waiting.", "Nobody has to chase IT for an answer."],
        ["skip", "Change person", "Press “Continue as Chloe” to see the same request from the other side."]],
-  A4: [["review", "One person decides", "Press “Review request” to see the details. There is no approve button here, so nobody approves without looking.", "A quick yes in chat is how keys end up with too much access."]],
+  A4: [["review", "One person decides", "Press “Review request” to see the details. There is no approve button here, so nobody approves without looking.", "Keys often get more access than the job needs. Chloe sees the full picture before deciding."]],
   A5: [["compare", "Asked for and needed, side by side", "Compare the two keys. The top one is what Sam asked for. The lower one is what this job usually needs.", "A published key took three days to understand. Here Chloe sees what a leak would expose before saying yes."],
        ["know", "Everything needed to decide", "Read this once. It answers the questions Chloe would otherwise have to ask Sam.", "Admins get few interruptions, and security is told without becoming a second approver."],
        ["decide", "Three answers, not two", "Pick one, then press the button below it. “Approve with less” gives Sam a key that fits the job.", "A plain yes or no leads to keys with too much access."]],
@@ -411,6 +423,16 @@ const S = {
   tipSeen: new Set(),         // screens whose first tip has opened by itself
   openTip: -1
 };
+
+/* ===== The visitor's words: unedited requests keep the written wording, edited ones use what was typed ===== */
+const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+const usesOf = st => st.uses.trim();
+const isUses = (st, D) => usesOf(st) === D.uses;
+// "Used by", the A7 key title and chat messages
+const usedBy = st => isUses(st, A) ? A.usedBy : esc(cap(usesOf(st)));
+// "Purpose", for either story
+const purposeOf = (st, D) => isUses(st, D) && st.job === D.job ? D.purpose
+  : st.job === "something else" ? "Used by " + esc(usesOf(st)) : "Lets " + esc(usesOf(st)) + " " + esc(st.job);
 
 /* ===== Small helpers ===== */
 const $ = s => document.querySelector(s);
@@ -596,7 +618,7 @@ const SCREENS = {
       `<div class="note" data-t="both" style="padding:20px 20px 16px">${scale(true)}${key({ ...K.starter, who: "SW" })}` +
         `<p style="margin:2px 0 18px"><strong>Starter key.</strong> ${word("low")} ${status("Ready")} Test repository only. Delivered securely.</p>` +
         `${key({ ...K.waiting, who: "SW" })}<p style="margin-top:2px"><strong>Admin rights.</strong> ${word("high")} ${status("Waiting")} Every repository. Chloe Martin decides by 10:00 tomorrow, 24 December.</p></div>` +
-      `<div class="kv">${facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose], ["Ends", "6 January 2027, unless kept"]])}</div></section>` +
+      `<div class="kv">${facts([["Owner", "Sam Whitaker"], ["Purpose", purposeOf(S.a, A)], ["Ends", "6 January 2027, unless kept"]])}</div></section>` +
       `<section class="card" data-t="track"><h2 style="margin-bottom:14px">Your request</h2>${timeline([
         ["done", "Today, 10:00", "You sent the request. Security was told."],
         ["done", "Starter key ready", "You can start on the test repository."],
@@ -613,7 +635,7 @@ const SCREENS = {
     html: () => chat({ channels: ["# deploys", "# platform"], day: A.day, msgs:
       appMsg("10:00", `<h2>Sam Whitaker is requesting admin rights on every repository</h2>` +
         `<p>${word("high")} · Decide by 10:00 tomorrow · Security has been told</p>` +
-        facts([["For", A.usedBy], ["Reason", `"${esc(S.a.reason)}"`]]) +
+        facts([["For", usedBy(S.a)], ["Reason", `"${esc(S.a.reason)}"`]]) +
         `<div class="go" style="margin:0"><button type="button" class="btn" data-go="A5" data-t="review" data-ring>Review request</button></div>` +
         `<p class="quiet">Sam already has a starter key, so work isn't fully blocked.</p>`) }),
     guide: () => ({ next: "Press “Review request”", why: "You are now the tool admin. Chloe is the only person who has to decide." })
@@ -630,7 +652,7 @@ const SCREENS = {
           `<div class="cmp medium" data-show="less"><div class="head"><strong>What this job usually needs: write, mobile app repository</strong>${word("medium")}</div>${key({ ...K.less, who: "SW" })}<p class="leak"><strong>If it leaked:</strong> one repository could be changed</p></div>` +
           `<div class="cmp low" data-show="starter" hidden><div class="head"><strong>Starter key: Sam keeps it, test repository only</strong>${word("low")}</div>${key({ ...K.starter, who: "SW" })}<p class="leak">Ends 6 January 2027</p></div></section>` +
         `<section class="card" data-t="know"><h2 style="margin-bottom:12px">What you should know</h2>${facts([
-          ["Reason", `“${esc(st.reason)}”`], ["Used by", A.usedBy], ["Right now", "Sam has a starter key for the test repository"],
+          ["Reason", `“${esc(st.reason)}”`], ["Used by", usedBy(st)], ["Right now", "Sam has a starter key for the test repository"],
           ["Similar key", "K-007 publishes each release. It has admin rights and no owner."],
           ["Security", "Told at 10:00. They can pause this key, but they are not a second approver."]])}</section></div>` +
         `<section class="card stack" id="decision-area" ${st.decided ? "" : 'data-t="decide"'} style="position:sticky;top:20px">${decisionHTML()}</section></div>` +
@@ -642,6 +664,7 @@ const SCREENS = {
       mountDecision(root);
     },
     ring: () => S.a.decided ? "#band-next" : "#decide",
+    keep: [".choice", "#f-note", "#decide"],
     guide: () => {
       if (S.a.decided) return { next: "Switch back to Sam", why: "The decision is made. See what Sam is told.", action: ["Continue as Sam", () => go("A6")] };
       // After the first ending, the guide names the answer picked for the visitor.
@@ -664,19 +687,20 @@ const SCREENS = {
       if (st.decision === "less") {
         body = `<div class="stack" style="gap:6px" data-t="message"><h2>Your key is ready, with less access than you asked for</h2><p>Write to the mobile app repository · ${word("medium")}</p></div>` +
           key({ ...K.waiting, who: "SW", id: "a6-key" }) +
-          facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose], ["Ends", "23 June 2027. We'll ask you 14 and 3 days before."]]) + quote +
+          facts([["Owner", "Sam Whitaker"], ["Purpose", purposeOf(st, A)], ["Ends", "23 June 2027. We'll ask you 14 and 3 days before."]]) +
+          `<p>Your starter key still ends on 6 January 2027, unless kept.</p>` + quote +
           `<div class="actions"><button type="button" class="btn" data-go="A7" data-ring>View key</button>` +
           `<span>Not enough? <button type="button" class="link" data-go="A2">Ask for more</button></span></div>`;
       } else if (st.decision === "asked") {
         body = `<div class="stack" style="gap:6px" data-t="message"><h2>Your key is ready</h2><p>Admin rights on every repository · ${word("high")}</p></div>` +
           key({ ...K.waiting, who: "SW", id: "a6-key" }) +
-          facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose], ["Ends", "22 January 2027. Chloe must decide again to extend it."]]) +
-          `<p>Security has been told and can pause this key.</p>` + quote +
+          facts([["Owner", "Sam Whitaker"], ["Purpose", purposeOf(st, A)], ["Ends", "22 January 2027. Chloe must decide again to extend it."]]) +
+          `<p>Security has been told and can pause this key.</p><p>Your starter key still ends on 6 January 2027, unless kept.</p>` + quote +
           `<div class="actions"><button type="button" class="btn" data-go="A7" data-ring>View key</button></div>`;
       } else {
         body = `<div class="stack" style="gap:10px" data-t="message"><h2>Your request for wider access was declined</h2>${quote}</div><p>Your starter key still works.</p>` +
           key({ ...K.starter, who: "SW" }) +
-          facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose], ["Ends", "6 January 2027, unless kept"]]) +
+          facts([["Owner", "Sam Whitaker"], ["Purpose", purposeOf(st, A)], ["Ends", "6 January 2027, unless kept"]]) +
           `<div class="actions"><button type="button" class="btn btn-out" data-go="A2">Change my request</button></div>`;
       }
       return chat({ channels: ["# deploys", "# platform"], day: A.day, msgs: appMsg(A.decided, body) }) +
@@ -688,6 +712,7 @@ const SCREENS = {
       if (S.a.decision === "decline") mountFinish(root, "A");
     },
     ring: () => S.a.decision === "decline" ? finishRing("A") : null,
+    keep: [".panel .key"],
     guide: () => S.a.decision === "decline"
       ? { next: "Try another answer from Chloe", why: "Sam still has the starter key, and knows what to try instead.", expect: "Try another answer from Chloe" }
       : { next: "Press “View key”", why: "Sam gets the answer first, then the reason." }
@@ -699,18 +724,18 @@ const SCREENS = {
       const st = S.a, asked = st.decision === "asked", k = asked ? K.asked : K.less, off = st.keyOff;
       const lv = asked ? "high" : "medium";
       return `<div class="two"><section class="card">` +
-        phead("code", A.usedBy, `${word(lv)} ${asked ? "Admin rights on every repository" : "Write to the mobile app repository"}`,
+        phead("code", usedBy(st), `${word(lv)} ${asked ? "Admin rights on every repository" : "Write to the mobile app repository"}`,
           `<span id="a7-status" aria-live="polite">${off ? status("Turned off", "off") : status("Active")}</span>`) +
         `<div class="note" style="padding:20px 20px 12px">${scale(true)}${key({ ...(off ? offKey(k, A.today) : k), who: "SW", id: "a7-key" })}</div>` +
-        `<div class="kv" data-t="facts">${facts([["Owner", "Sam Whitaker"], ["Purpose", A.purpose],
-          ["Ends", `<span id="a7-ends">${off ? "Turned off on 23 December 2026" : k.date}</span>`]])}</div>` +
+        `<div class="kv" data-t="facts">${facts([["Owner", "Sam Whitaker"], ["Purpose", purposeOf(st, A)],
+          ["Ends", `<span id="a7-ends">${off ? "Turned off on 23 December 2026" : k.date}</span>`]])}<p style="margin-top:12px">Your starter key still ends on 6 January 2027, unless kept.</p></div>` +
         (off ? "" : `<div id="a7-actions"><hr><div class="actions"><button type="button" class="btn btn-danger" id="turn-off" data-t="turnoff">Turn off this key</button>` +
           `<button type="button" class="link" id="report-leak">Report a leak</button></div></div>`) +
         `</section><section class="card"><h2 style="margin-bottom:12px">Who can act</h2>${facts([
           ["Can do", asked ? "Admin rights on every repository (High)" : "Write to the mobile app repository (Medium)"],
           ["Can turn off", "Sam Whitaker, Chloe Martin, or security"], ["Approved by", "Chloe Martin, 23 December 2026"]])}</section></div>` +
         finishHTML("A") +
-        `<dialog id="dlg-off" aria-labelledby="dlg-off-t"><h2 id="dlg-off-t">Turn off this key?</h2><p>The release script for the mobile app will stop working.</p>` +
+        `<dialog id="dlg-off" aria-labelledby="dlg-off-t"><h2 id="dlg-off-t">Turn off this key?</h2><p>${isUses(st, A) ? "The release script for the mobile app" : esc(cap(usesOf(st)))} will stop working.</p>` +
           `<div class="actions"><button type="button" class="btn" id="dlg-off-yes">Turn off</button><button type="button" class="btn btn-out" id="dlg-off-no">Keep it on</button></div></dialog>` +
         `<dialog id="dlg-leak" aria-labelledby="dlg-leak-t"><h2 id="dlg-leak-t">Report a leak?</h2><p>The key is turned off at once, and Chloe and security are told.</p>` +
           `<div class="actions"><button type="button" class="btn" id="dlg-leak-yes">Turn off and report</button><button type="button" class="btn btn-out" id="dlg-leak-no">Cancel</button></div></dialog>`;
@@ -726,6 +751,7 @@ const SCREENS = {
       const turnOff = dlg => {
         dlg.close();
         S.a.keyOff = true;
+        saveHere();
         const k = S.a.decision === "asked" ? K.asked : K.less;
         updateKey(root.querySelector("#a7-key"), { ...offKey(k, A.today), who: "SW" });
         root.querySelector("#a7-status").innerHTML = status("Turned off", "off");
@@ -780,7 +806,7 @@ const SCREENS = {
       phead("crm", "Your starter key is ready", "It took 3 minutes. Nobody had to approve it.") +
       `<div class="note" data-t="small" style="padding:20px 20px 12px">${scale(true)}${key({ ...K.starter, who: "NH" })}</div>` +
       `<p style="margin:14px 0 20px">${word("low")} Read sales totals by region. Delivered securely.</p>` +
-      facts([["Owner", "Nadia Haddad"], ["Purpose", B.purpose], ["Ends", "6 January 2027, unless kept"]]) + `</section>` +
+      facts([["Owner", "Nadia Haddad"], ["Purpose", purposeOf(S.b, B)], ["Ends", "6 January 2027, unless kept"]]) + `</section>` +
       `<section class="card" data-t="life"><h2 style="margin-bottom:14px">This key's life</h2>${timeline([
         ["done", "Today, 10:00", "Nadia asked for a key"], ["done", "Today, 10:03", "Starter key ready"],
         ["", "2 January 2027", "We ask if it is still needed"], ["", "6 January 2027", "It stops working, unless Nadia keeps it"]])}</section></div>` +
@@ -794,20 +820,28 @@ const SCREENS = {
   B3: {
     person: "nadia",
     html: () => chat({ channels: ["# general"], day: B.day, msgs:
-      appMsg(B.day10, `<div class="stack" data-t="question"><h2>Still need your key for the regional sales dashboard?</h2>` +
+      appMsg(B.day10, `<div class="stack" data-t="question"><h2>Still need your key for ${esc(usesOf(S.b))}?</h2>` +
         `<p>It was used on each of the last 10 days. It stops working on 6 January unless you keep it.</p>` +
-        `<label><strong>What would break without it?</strong><input id="f-breaks" class="field" type="text" autocomplete="off"></label></div>` +
+        `<label><strong>What would break without it?</strong><input id="f-breaks" class="field" type="text" autocomplete="off" aria-describedby="err-breaks"></label>` +
+        `<p class="err" id="err-breaks" hidden>Say what would break, so we know the key is still needed.</p></div>` +
         `<div class="keybox" data-t="dots">${key({ ...K.starter, who: "NH", id: "b3-key", dots: 10, preview: true, label: "Low access until 6 January 2027. Used on 10 of 10 days" })}` +
         `<p class="small quiet">Used on 10 of 10 days</p></div>` +
         `<div class="actions"><button type="button" class="btn" id="keep">Keep for 6 months</button><button type="button" class="btn btn-out" id="end">Turn it off</button></div>`) }),
     mount(root) {
       const k = root.querySelector("#b3-key"), breaks = root.querySelector("#f-breaks");
       breaks.value = S.b.breaks;
-      breaks.addEventListener("input", () => { S.b.breaks = breaks.value; });
+      const err = root.querySelector("#err-breaks");
+      breaks.addEventListener("input", () => {
+        S.b.breaks = breaks.value;
+        if (breaks.value.trim()) { err.hidden = true; breaks.removeAttribute("aria-invalid"); }
+      });
       const keep = root.querySelector("#keep"), prev = root.querySelector(".preview");
       ["mouseenter", "focus"].forEach(ev => keep.addEventListener(ev, () => prev.classList.add("on")));
       ["mouseleave", "blur"].forEach(ev => keep.addEventListener(ev, () => prev.classList.remove("on")));
-      keep.addEventListener("click", () => { S.b.result = "keep"; go("B4"); });
+      keep.addEventListener("click", () => {
+        if (!S.b.breaks.trim()) { err.hidden = false; breaks.setAttribute("aria-invalid", "true"); breaks.focus(); return; }
+        S.b.result = "keep"; go("B4");
+      });
       root.querySelector("#end").addEventListener("click", () => { S.b.result = "off"; go("B4"); });
     },
     ring: () => (!S.seen.has("keep") || S.seen.has("off")) ? "#keep" : "#end",
@@ -821,11 +855,11 @@ const SCREENS = {
       const kept = S.b.result === "keep";
       return `<section class="card">` +
         phead("crm", kept ? "Kept until 2 July 2027." : "Turned off.",
-          kept ? "We'll ask you 14 and 3 days before." : "The regional sales dashboard can no longer read sales totals.",
+          kept ? "We'll ask you 14 and 3 days before." : `${esc(cap(usesOf(S.b)))} can no longer read sales totals.`,
           kept ? status("Kept") : status("Turned off", "off")) +
         `<div class="note" data-t="key" style="padding:28px 24px 20px">${scale(true)}${key({ ...K.starter, who: "NH", id: "b4-key" })}` +
         `<p style="margin-top:6px">${word("low")} Read sales totals by region</p></div>` +
-        `<div class="kv">${facts([["Owner", "Nadia Haddad"], ["Purpose", B.purpose], ["Ends", kept ? "2 July 2027" : "Turned off on 2 January 2027"]])}</div></section>` +
+        `<div class="kv">${facts([["Owner", "Nadia Haddad"], ["Purpose", purposeOf(S.b, B)], ["Ends", kept ? "2 July 2027" : "Turned off on 2 January 2027"]])}</div></section>` +
         finishHTML("B");
     },
     mount(root) {
@@ -941,6 +975,7 @@ function mountDecision(root) {
       return;
     }
     st.decided = true;
+    saveHere();
     render({ focus: "#done" });
   });
   sync();
@@ -975,10 +1010,10 @@ function mountFinish(root, story) {
     if (story === "A") {
       // Pick an answer not seen yet, so following the ring leads to a new ending.
       const next = DATA.stories.A.endings.find(e => !S.seen.has(e)) || "less";
-      Object.assign(S.a, { decision: next, notes: { less: A.note, asked: "", decline: "" }, decided: false, keyOff: false });
-      go("A5");
+      // Changed inside navigate, so the ending being left is saved as it was seen.
+      navigate(() => { Object.assign(S.a, { decision: next, notes: { less: A.note, asked: "", decline: "" }, decided: false, keyOff: false }); S.screen = "A5"; });
     }
-    else { S.b.result = null; go("B3"); }
+    else navigate(() => { S.b.result = null; S.screen = "B3"; });
   });
   root.querySelector("#fin-other").addEventListener("click", () => startStory(story === "A" ? "B" : "A"));
 }
@@ -993,18 +1028,19 @@ function startHTML() {
   const samDone = DATA.stories.A.endings.every(e => S.seen.has(e));
   const nadiaDone = DATA.stories.B.endings.every(e => S.seen.has(e));
   const ringNadia = samDone && !nadiaDone;
-  return `<main class="start"><div class="brand" style="margin-bottom:36px">${icon.key}Kestrel Keys</div>` +
+  return `<main class="start"><div class="brand" style="margin-bottom:36px">${icon.key}Kestrel Keys <span class="tag">Clickable prototype, made-up data</span></div>` +
     `<h1 tabindex="-1">Start with a small key. Earn the rest.</h1>` +
     `<p class="lead">Kestrel has about 600 API keys, and for most of them nobody knows what they are for or who owns them. Here is a better way to ask for a key, approve it and turn it off.</p>` +
+    `<p class="stat">In our sample of 30 keys, 21 have no current owner and 18 have no known purpose.</p>` +
     `<div class="stories">` +
     `<section class="card story"><div class="person">${face("sam")}${face("chloe")}<div><strong>Story 1. Sam asks for too much</strong><br><small class="quiet">7 steps, about 2 minutes</small></div></div>` +
       `<h2>An engineer wants admin rights on every repository. What should the admin do?</h2><div>${scale()}${key({ ...K.asked, who: "SW" })}</div>` +
       `<p class="quiet">Look for: Sam can start work before anyone approves, and Chloe can approve with less.</p>` +
-      `<button type="button" class="btn${ringNadia ? "" : " click-next"}" data-start="A">Start with Sam</button></section>` +
+      `<div class="actions"><button type="button" class="btn${ringNadia ? "" : " click-next"}" data-start="A">Start with Sam</button>${ringNadia ? "" : CUE}</div></section>` +
     `<section class="card story"><div class="person">${face("nadia")}<div><strong>Story 2. Nadia earns a longer key</strong><br><small class="quiet">4 steps, about 1 minute</small></div></div>` +
       `<h2>An analyst gets a small key in minutes. Ten days later, does it get to stay?</h2><div>${scale()}${key({ ...K.starter, who: "NH" })}</div>` +
       `<p class="quiet">Look for: nobody approves it, and it ends by itself unless Nadia keeps it.</p>` +
-      `<button type="button" class="btn${ringNadia ? " click-next" : ""}" data-start="B">Start with Nadia</button></section></div>` +
+      `<div class="actions"><button type="button" class="btn${ringNadia ? " click-next" : ""}" data-start="B">Start with Nadia</button>${ringNadia ? CUE : ""}</div></section></div>` +
     `<div class="how"><div><strong><span class="swatch"></span>Follow the tips</strong><p class="quiet">A black ring marks what to press, and tips say which problem each part fixes. Press any <span class="i" aria-hidden="true" style="position:static;display:inline-grid;vertical-align:middle">i</span> to read more.</p></div>` +
     `<div><strong>Read the key</strong><p class="quiet">Longer means it lasts longer. Thicker means it can do more. The initials show who owns it.</p></div>` +
     `<div><strong>Try every ending</strong><p class="quiet">There are 5: three answers from Chloe and two from Nadia. The guide counts them.</p></div></div>` +
@@ -1028,21 +1064,48 @@ function renderGuide() {
   $(".guide").innerHTML =
     `<div><div class="guide-tag">Prototype guide</div><h2>${story.title}</h2></div>` +
     `<div class="playing">${face(sc.person)}<div><small>You are playing</small><strong>${P.name}</strong><small>${P.role}</small></div></div>` +
-    `<div class="next" aria-live="polite"><small>Do this next</small><b>${next}</b><p class="small">${g.why}</p>${g.action ? `<button type="button" id="g-act">${g.action[0]}</button>` : ""}</div>` +
+    `<div class="next" aria-live="polite"><div class="next-top"><small>Do this next</small><small class="you">You are ${P.name.split(" ")[0]}</small></div><b>${next}</b><p class="small">${g.why}</p>` +
+      // A screen with its own guide action keeps it. Otherwise, a button that appears while the next button is off-screen.
+      (g.action ? `<button type="button" id="g-act">${g.action[0]}</button>` : '<button type="button" id="g-show" hidden>Show me the button</button>') + `</div>` +
     `<ol class="steps">${story.steps.map((s, i) => i < n - 1
       ? `<li class="done"><button type="button" data-step="${story.screens[i]}"><i>${i + 1}</i>${s}</button></li>`
       : `<li class="${i === n - 1 ? "now" : ""}"${i === n - 1 ? ' aria-current="step"' : ""}><i>${i + 1}</i>${s}</li>`).join("")}</ol>` +
     `<div class="guide-foot">${footHTML()}</div>`;
   if (g.action) $("#g-act").addEventListener("click", g.action[1]);
+  else $("#g-show").addEventListener("click", showRing);
   $(".guide").querySelectorAll("[data-step]").forEach(b => b.addEventListener("click", () => go(b.dataset.step)));
   const pf = $(".phone-foot");
   if (pf) pf.innerHTML = footHTML();
 }
 
-/* ===== The guide layer: ring, guide panel, tips ===== */
+function showRing() {
+  const r = $(".click-next");
+  if (!r) return;
+  r.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  r.focus({ preventScroll: true });
+}
+// "Show me the button" is there only while the next button is not fully on screen (below the guide bar on phones).
+let ringWatch;
+function watchRing() {
+  if (ringWatch) ringWatch.disconnect();
+  const ring = $(".click-next"), btn = $("#g-show");
+  if (!btn) return;
+  btn.hidden = true;
+  if (!ring) return;
+  const bar = innerWidth <= 900 ? $(".guide").offsetHeight : 0;
+  ringWatch = new IntersectionObserver(([e]) => { btn.hidden = e.intersectionRatio > 0.99; },
+    { rootMargin: `-${bar}px 0px 0px 0px`, threshold: [0, 0.5, 1] });
+  ringWatch.observe(ring);
+}
+
+/* ===== The guide layer: ring, cue, guide panel, tips ===== */
+const CUE = '<span class="cue">Press this next</span>';
 function setRing(el) {
   document.querySelectorAll(".click-next").forEach(b => b.classList.remove("click-next"));
-  if (el) el.classList.add("click-next");
+  document.querySelectorAll(".cue").forEach(c => c.remove());
+  if (!el) return;
+  el.classList.add("click-next");
+  el.insertAdjacentHTML("afterend", CUE);
 }
 
 function decorate() {
@@ -1051,6 +1114,7 @@ function decorate() {
   const sel = typeof sc.ring === "function" ? sc.ring() : sc.ring;
   setRing(sel ? $("#main " + sel) : $("#main [data-ring]"));
   renderGuide();
+  watchRing();
   tips();
 }
 
@@ -1104,53 +1168,73 @@ function tips(opts = {}) {
 function focusRing() { const r = $(".click-next"); if (r) r.focus({ preventScroll: true }); }
 const overlap = (a, b) => a && b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
 
-// The next button, with a margin, so a tip keeps clear of it.
-function ringArea(el) {
-  const ring = $(".click-next");
-  if (!ring || ring === el || el.contains(ring)) return null;
-  const r = ring.getBoundingClientRect();
-  return { left: r.left - 12, right: r.right + 12, top: r.top - 12, bottom: r.bottom + 12 };
+const grow = (r, m) => ({ left: r.left - m, right: r.right + m, top: r.top - m, bottom: r.bottom + m });
+const union = rs => rs.reduce((u, p) => ({ left: Math.min(u.left, p.left), right: Math.max(u.right, p.right), top: Math.min(u.top, p.top), bottom: Math.max(u.bottom, p.bottom) }));
+// What a tip must never cover: the next button with its "Press this next" label, and the screen's keep list.
+// On a wide screen the ring is skipped when it is the target, which the tip never covers anyway.
+// A kept part inside a sticky box can slide anywhere down the page, so its whole column stays clear.
+function avoidAreas(el, phone) {
+  const out = [], ring = $(".click-next");
+  if (ring && (phone || (ring !== el && !el.contains(ring))))
+    out.push(grow(union([ring, ring.parentNode.querySelector(".cue")].filter(Boolean).map(x => x.getBoundingClientRect())), 12));
+  (SCREENS[S.screen].keep || []).forEach(sel => document.querySelectorAll("#main " + sel).forEach(k => {
+    const r = grow(k.getBoundingClientRect(), 8);
+    if (!phone && k.closest('[style*="sticky"]')) { r.top = -1e5; r.bottom = 1e5; }
+    out.push(r);
+  }));
+  return out;
 }
 
 function placeTip(d, el, opts) {
   if (innerWidth <= 900) {
-    // Phone: the tip sits at the bottom, and the start of its target stays visible above it.
     d.classList.add("phone");
-    const H = d.offsetHeight;
+    const H = d.offsetHeight, vh = innerHeight, sy = scrollY;
     // Room below the content, so anything under the tip can still be scrolled above it.
     $("#main").style.paddingBottom = H + 40 + "px";
-    const bar = $(".guide").getBoundingClientRect().bottom;
-    const docTop = scrollY + el.getBoundingClientRect().top;
-    const maxScroll = document.documentElement.scrollHeight - innerHeight;
-    if (!opts.noScroll) window.scrollTo(0, docTop - bar - 12);
-    const tipTop = innerHeight - H - 10;
-    const atEnd = el.getBoundingClientRect().top + 24 > tipTop;
-    const r = ringArea(el);
-    const blocksRing = r && r.bottom > tipTop && r.top < innerHeight;
-    if (!atEnd && !blocksRing) return;
-    // The target is at the very end, or the bottom tip would hide the next button:
-    // put the tip at the top and scroll so the target starts just below it, when the page allows.
-    const want = docTop - (bar + 10 + H + 12);
-    const up = top => { d.classList.add("up"); d.style.top = top + "px"; d.style.bottom = "auto"; };
-    if (atEnd || (want >= 0 && want <= maxScroll)) {
-      if (!opts.noScroll && !atEnd) window.scrollTo(0, want);
-      up(bar + 10);
-      return;
-    }
-    // Neither fits: sit just under the target's first line, above the next button, if there is room.
-    const below = Math.max(bar + 10, el.getBoundingClientRect().top + 48);
-    if (below + H <= r.top) up(below);
+    const bar = $(".guide").offsetHeight;
+    // Everything in page coordinates, so each place can be checked for the scroll it needs.
+    const inPage = r => ({ left: r.left, right: r.right, top: r.top + sy, bottom: r.bottom + sy });
+    const T = inPage(el.getBoundingClientRect()), avoid = avoidAreas(el, true).map(inPage);
+    const max = document.documentElement.scrollHeight - vh, at = y => Math.max(0, Math.min(y, max));
+    const box = top => ({ left: 0, right: innerWidth, top, bottom: top + H });
+    const clear = b => !avoid.some(a => overlap(b, a));
+    const places = [
+      // On the screen's bottom edge, with the start of the target just under the guide bar.
+      () => { const y = at(T.top - bar - 12), b = box(y + vh - H - 10); return T.top + 24 <= b.top && clear(b) && { y }; },
+      // On the top edge, with the target starting just below the tip.
+      () => { const y = at(T.top - (bar + 10 + H + 12)), b = box(y + bar + 10); return T.top >= b.bottom && T.top + 24 <= y + vh && clear(b) && { y, top: bar + 10 }; },
+      // On the bottom edge, scrolled so whatever is kept under the target sits just above the tip.
+      () => {
+        const under = avoid.filter(a => a.top >= T.top - 1);
+        if (!under.length) return false;
+        const y = at(Math.max(...under.map(a => a.bottom)) + 4 - (vh - H - 10)), b = box(y + vh - H - 10);
+        return T.bottom > y + bar + 24 && clear(b) && { y };
+      },
+      // In the page just above the target, then just below it, so nothing kept is covered.
+      () => { const b = box(T.top - H - 14); return b.top >= bar + 10 && clear(b) && { y: at(b.top - bar - 10), page: b.top }; },
+      () => { const b = box(T.bottom + 14); return clear(b) && { y: at(b.bottom + 10 - vh), page: b.top }; },
+      // Last, in the page after whatever is kept under the target.
+      () => {
+        const under = avoid.filter(a => a.top >= T.top - 1);
+        const b = box(Math.max(T.bottom, ...under.map(a => a.bottom)) + 14);
+        return clear(b) && { y: at(b.bottom + 10 - vh), page: b.top };
+      }
+    ];
+    const pick = places.reduce((found, f) => found || f(), null) || { y: at(T.top - bar - 12) };
+    if (!opts.noScroll) window.scrollTo(0, pick.y);
+    if (pick.top != null) { d.classList.add("up"); d.style.top = pick.top + "px"; d.style.bottom = "auto"; }
+    if (pick.page != null) { d.classList.add("inpage"); d.style.top = pick.page + "px"; d.style.bottom = "auto"; }
     return;
   }
   if (!opts.noScroll) el.scrollIntoView({ block: "nearest" });
-  // A button target counts together with its info icon, so the tip hides neither.
-  const parts = [el, ...(el.matches("button") ? [el.nextElementSibling] : [])]
-    .filter(p => p && (p === el || p.matches(".i"))).map(p => p.getBoundingClientRect());
-  const q = parts.reduce((u, p) => ({ left: Math.min(u.left, p.left), right: Math.max(u.right, p.right), top: Math.min(u.top, p.top), bottom: Math.max(u.bottom, p.bottom) }));
+  // A button target counts together with its info icon and "Press this next" label, so the tip hides neither.
+  const parts = [el, ...(el.matches("button") ? [el.nextElementSibling, el.parentNode.querySelector(".cue")] : [])]
+    .filter(p => p && (p === el || p.matches(".i, .cue"))).map(p => p.getBoundingClientRect());
+  const q = union(parts);
   q.height = q.bottom - q.top;
   const W = d.offsetWidth, H = d.offsetHeight, G = 22;
   const edge = $(".guide").getBoundingClientRect().right;
-  const r = ringArea(el);
+  const avoid = avoidAreas(el, false);
   const anchor = q.top + Math.min(q.height / 2, 40);
   const clampY = y => Math.max(12, Math.min(y, innerHeight - H - 12));
   const clampX = x => Math.max(edge + 12, Math.min(x, innerWidth - W - 16));
@@ -1161,15 +1245,30 @@ function placeTip(d, el, opts) {
     ["right", q.right + G, clampY(anchor - 40), q.right + G + W + 12 <= innerWidth],
     ["left", q.left - G - W, clampY(anchor - 40), q.left - G - W >= edge + 12],
     ...xs.map(x => ["below", x, q.bottom + G, q.bottom + G + H <= innerHeight - 8]),
-    ...xs.map(x => ["above", x, q.top - H - G, q.top - H - G >= 8])
+    ...xs.map(x => ["above", x, q.top - H - G, q.top - H - G >= 8]),
+    // Further down, past anything kept under the target. These may run past the window, which then scrolls.
+    ...xs.map(x => {
+      let y = q.bottom + G;
+      for (let i = 0; i < 6; i++) {
+        const hit = avoid.find(a => a.bottom < 1e4 && overlap({ left: x, right: x + W, top: y, bottom: y + H }, a));
+        if (!hit) break;
+        y = hit.bottom + G;
+      }
+      return ["below", x, y, false];
+    })
   ].map(([side, x, y, fits]) => ({ side, x, y, fits, box: { left: x, right: x + W, top: y, bottom: y + H } }));
-  const ok = c => c.fits && !overlap(c.box, q) && !overlap(c.box, r);
-  const pick = cands.find(ok) || cands.find(c => c.fits && !overlap(c.box, q)) || cands[2];
+  const clear = c => !overlap(c.box, q) && !avoid.some(a => overlap(c.box, a));
+  // In the window if possible, then anywhere clear on the page, and only then on top of something kept.
+  const pick = cands.find(c => c.fits && clear(c)) || cands.find(c => (c.side === "below" || c.fits) && clear(c)) ||
+    cands.find(c => c.fits && !overlap(c.box, q)) || cands[2];
   d.classList.add(pick.side);
   d.style.left = pick.x + "px";
   d.style.top = scrollY + pick.y + "px";
   d.style.setProperty("--ay", Math.max(14, Math.min(anchor - pick.y - 8, H - 34)) + "px");
   d.style.setProperty("--ax", Math.max(14, Math.min(q.left + 28 - pick.x, W - 34)) + "px");
+  if (opts.noScroll) return;
+  const t = d.getBoundingClientRect();
+  if (t.bottom > innerHeight - 8) window.scrollBy(0, Math.max(0, Math.min(t.bottom - innerHeight + 16, t.top - 12)));
 }
 
 addEventListener("keydown", e => {
@@ -1193,14 +1292,18 @@ document.addEventListener("click", e => {
     const again = document.querySelector(b.closest(".phone-foot") ? ".phone-foot .js-tips" : ".guide .js-tips");
     if (again) again.focus({ preventScroll: true });
   } else if (b.matches(".js-restart")) startStory(S.story);
-  else if (b.matches(".js-all")) { S.screen = "start"; render(); }
+  else if (b.matches(".js-all")) navigate(() => { S.screen = "start"; });
 });
 
 /* ===== Rendering and navigation ===== */
 // Where the browser supports it, the swap between screens is animated (see the view-transition styles).
+// A newer screen change cuts the running one short. Only the newest draws, and the cut-short promises are settled quietly.
+let drawCount = 0;
 function render(opts = {}) {
+  const n = ++drawCount;
   if (opts.initial || !document.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return draw(opts);
-  document.startViewTransition(() => draw({ ...opts, vt: true }));
+  const t = document.startViewTransition(() => { if (n === drawCount) draw({ ...opts, vt: true }); });
+  [t.ready, t.finished, t.updateCallbackDone].forEach(p => p.catch(() => {}));
 }
 function draw(opts = {}) {
   const app = $("#app");
@@ -1215,7 +1318,8 @@ function draw(opts = {}) {
     return;
   }
   const sc = SCREENS[S.screen];
-  if (sc.enter) sc.enter();
+  // Back and Forward show a screen again without counting its ending again.
+  if (sc.enter && !opts.history) sc.enter();
   app.innerHTML = `<div class="frame"><aside class="guide" aria-label="Prototype guide"></aside><div class="product">${topbar(sc.person)}` +
     `<main class="page" id="main">${sc.html()}<div class="phone-foot" aria-label="Prototype controls"></div></main></div></div>`;
   const main = $("#main");
@@ -1230,15 +1334,43 @@ function draw(opts = {}) {
   decorate();
 }
 
-function go(screen) { S.screen = screen; render(); }
+/* ===== Back and Forward: each screen change is a history entry holding both stories' answers ===== */
+const snap = () => ({ screen: S.screen, story: S.story, a: structuredClone(S.a), b: structuredClone(S.b) });
+// The current entry is kept up to date, so coming back to a screen shows it as it was left.
+// Browsers limit how often history can change, so a refused call is ignored and never stops a screen change.
+const keepHistory = f => { try { f(); } catch (_) {} };
+let saveTimer;
+const saveHere = () => { clearTimeout(saveTimer); keepHistory(() => history.replaceState(snap(), "")); };
+function navigate(change) {
+  saveHere();
+  change();
+  render();
+  keepHistory(() => history.pushState(snap(), ""));
+}
+addEventListener("popstate", e => {
+  const h = e.state;
+  if (!h) return;
+  document.querySelectorAll("dialog[open]").forEach(d => d.close());
+  Object.assign(S, { screen: h.screen, story: h.story, a: structuredClone(h.a), b: structuredClone(h.b) });
+  render({ history: true });
+});
+// Typing is saved once it pauses, not on every key.
+["input", "change"].forEach(ev => document.addEventListener(ev, () => {
+  clearTimeout(saveTimer);
+  if (S.screen !== "start") saveTimer = setTimeout(saveHere, 400);
+}));
+
+function go(screen) { navigate(() => { S.screen = screen; }); }
 
 function startStory(story) {
-  S.story = story;
-  if (story === "A") { S.a = freshA(); S.screen = "A1"; } else { S.b = freshB(); S.screen = "B1"; }
-  render();
+  navigate(() => {
+    S.story = story;
+    if (story === "A") { S.a = freshA(); S.screen = "A1"; } else { S.b = freshB(); S.screen = "B1"; }
+  });
 }
 
 render({ initial: true });
+saveHere();
 // Blanks are sized from the font, and tips are placed from the layout, so redo both once the fonts have loaded.
 document.fonts.ready.then(() => {
   document.querySelectorAll(".blank").forEach(sizeBlank);
